@@ -8,6 +8,7 @@ from particle_sliders.inference import open_inference
 from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.response import open_response
 from .backend import COHORT, NAME, bundle_identity, file_sha256
+from .cli_artifacts import train_and_export, validate_response_paths, validate_training_paths
 from .learning_rates import recipe_overrides
 
 
@@ -40,6 +41,8 @@ def main(argv=None):
     if args.command == 'train':
         try:
             rates=recipe_overrides(lr=args.lr,d_lr_mult=args.d_lr_mult,prior_lr_mult=args.prior_lr_mult)
+            validate_training_paths(rows=args.rows, resume=args.resume,
+                                    checkpoint=args.checkpoint, export=args.export)
         except ValueError as exc:
             parser.error(str(exc))
         config = SessionConfig(NAME, COHORT, model_dir=str(Path(args.model_dir).resolve()),
@@ -48,11 +51,13 @@ def main(argv=None):
             response_shape=args.shape, steps=args.steps, batch=args.batch, seed=args.seed,
             preset=args.preset, ema_decay=None, base_precision='float32', **rates)
         with open_response(config, resume=args.resume) as session:
-            metrics = session.train(stop_after=args.stop_after)
-            session.checkpoint(args.checkpoint)
-            session.export_inference(args.export, selection=args.selection)
+            metrics = train_and_export(session, args)
             print(json.dumps(dict(cohort=COHORT, metrics=metrics, checkpoint=args.checkpoint, export=args.export)))
     else:
+        try:
+            validate_response_paths(request=args.request, artifact=args.artifact, output=args.output)
+        except ValueError as exc:
+            parser.error(str(exc))
         request = torch.load(args.request, map_location='cpu', weights_only=True)
         if not isinstance(request, dict) or set(request) != {'condition','latent','timestep'}:
             raise ValueError('native request requires condition, latent and timestep only')

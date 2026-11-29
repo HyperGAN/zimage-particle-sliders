@@ -61,3 +61,87 @@ def test_product_cli_rejects_bank_before_native_paths(monkeypatch):
     with pytest.raises(SystemExit):
         cli.main(['train','--model-dir','missing','--rows','missing','--shape','1','4','4','4',
             '--checkpoint','missing','--export','missing','--prior-lr-mult','1'])
+
+
+@pytest.mark.parametrize("module", ["cli", "cuda_cli"])
+@pytest.mark.parametrize("collision", ["checkpoint", "rows", "resume", "rows-checkpoint"])
+def test_cli_refuses_output_aliases_before_training(module, collision, tmp_path, monkeypatch):
+    from importlib import import_module
+
+    entry = import_module("embedded_zimage_shared." + module)
+    monkeypatch.setattr(entry, "bundle_identity", lambda *a, **kw: pytest.fail("loaded model"))
+    if module == "cuda_cli":
+        monkeypatch.setattr(entry, "configure_execution_profile", lambda: pytest.fail("configured CUDA"))
+    original = tmp_path / "original"
+    original.write_bytes(b"existing artifact")
+    linked_dir = tmp_path / "linked"
+    linked_dir.symlink_to(tmp_path, target_is_directory=True)
+    alias = linked_dir / original.name
+    paths = {name: tmp_path / name for name in ("rows", "resume", "checkpoint", "export")}
+    if collision == "rows-checkpoint":
+        paths.update(rows=original, checkpoint=alias)
+    else:
+        paths.update({collision: original, "export": alias})
+    args = ["train", "--model-dir", "unused", "--shape", "1", "4", "4", "4"]
+    for name, path in paths.items():
+        args.extend(["--" + name, str(path)])
+    with pytest.raises(SystemExit) as error:
+        entry.main(args)
+    assert error.value.code == 2
+    assert original.read_bytes() == b"existing artifact"
+
+
+def test_in_place_full_checkpoint_resume_is_allowed(tmp_path):
+    from embedded_zimage_shared.cli_artifacts import validate_training_paths
+
+    full = tmp_path / "full.pt"
+    validate_training_paths(rows=tmp_path / "rows.pt", resume=full,
+                            checkpoint=full, export=tmp_path / "raw.pt")
+
+
+@pytest.mark.parametrize("module", ["cli", "cuda_cli"])
+@pytest.mark.parametrize("source", ["artifact", "request"])
+@pytest.mark.parametrize("hard_link", [False, True])
+def test_cli_response_preserves_raw_and_request(module, source, hard_link, tmp_path, monkeypatch):
+    from importlib import import_module
+
+    entry = import_module("embedded_zimage_shared." + module)
+    monkeypatch.setattr(entry.torch, "load", lambda *a, **kw: pytest.fail("read invalid request"))
+    if module == "cuda_cli":
+        monkeypatch.setattr(entry, "configure_execution_profile", lambda: pytest.fail("configured CUDA"))
+    paths = {name: tmp_path / name for name in ("artifact", "request")}
+    for name, path in paths.items():
+        path.write_bytes(name.encode())
+    output = paths[source]
+    if hard_link:
+        output = tmp_path / "output"
+        output.hardlink_to(paths[source])
+    with pytest.raises(SystemExit) as error:
+        entry.main(["response", "--model-dir", "unused", "--output", str(output),
+                    "--artifact", str(paths["artifact"]), "--request", str(paths["request"])])
+    assert error.value.code == 2
+    assert all(path.read_bytes() == name.encode() for name, path in paths.items())
+
+
+def test_failed_raw_publication_can_resume_at_completed_stop(staged, tmp_path, monkeypatch):
+    import torch
+    from particle_sliders.lifecycle import SliderSession
+
+    _, _, config = staged
+    full, raw = tmp_path / "full.pt", tmp_path / "raw.pt"
+    command = ["train", "--model-dir", config.options["model_dir"], "--rows", config.options["rows"],
+               "--shape", "1", "4", "4", "4", "--steps", "2", "--checkpoint", str(full), "--export", str(raw)]
+    cli.main(command + ["--stop-after", "1"])
+    assert torch.load(raw, weights_only=True)["origin"]["completed_steps"] == 1
+    resume = command + ["--resume", str(full)]
+    with monkeypatch.context() as scoped:
+        def fail_export(*args, **kwargs):
+            raise OSError("interrupted export")
+        scoped.setattr(SliderSession, "export_inference", fail_export)
+        with pytest.raises(OSError, match="interrupted export"):
+            cli.main(resume)
+    assert torch.load(full, weights_only=True)["payload"]["game"]["completed_steps"] == 2
+    assert not raw.exists()
+    monkeypatch.setattr(SliderSession, "train", lambda *a, **kw: pytest.fail("repeated training"))
+    cli.main(resume)
+    assert torch.load(raw, weights_only=True)["origin"]["completed_steps"] == 2
