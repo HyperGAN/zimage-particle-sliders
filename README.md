@@ -300,3 +300,14 @@ assert pipeline.scheduler.sigmas.tolist() == study["actual_sigmas"]
 
 Decode both final latents with the original FP32 VAE. The saved native
 traces reproduce 108 gate decisions and all 12 matched constant strengths.
+
+## Merge sliders
+
+Install `.[merge]` in this product’s native environment. Create a signed union of
+compatible exports against the same frozen model and target configuration.
+
+```sh
+particle-slider-merge --model z-image-turbo --slider first.pt 0.8 --slider second.pt -0.3 --out combined.safetensors
+```
+
+Pass `combined.safetensors` to the CPU or CUDA `response` command as `--artifact`. The output stores each constituent once and preserves its own projection. Its size follows the total unique input weights.
