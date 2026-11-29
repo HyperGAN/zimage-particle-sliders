@@ -8,7 +8,7 @@ from particle_sliders.inference import open_inference
 from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.response import open_response
 from .cuda_backend import COHORT, NAME, bundle_identity, file_sha256
-from .cli_paths import validate_response_paths, validate_training_paths
+from .cli_artifacts import train_and_export, validate_response_paths, validate_training_paths
 from .learning_rates import recipe_overrides
 from .execution import CUDA_PROFILE, configure_execution_profile
 
@@ -55,9 +55,7 @@ def main(argv=None):
             response_shape=args.shape, steps=args.steps, batch=args.batch, seed=args.seed,
             preset=args.preset, ema_decay=None, **execution, **rates)
         with open_response(config, resume=args.resume) as session:
-            metrics = session.train(stop_after=args.stop_after)
-            session.checkpoint(args.checkpoint)
-            session.export_inference(args.export, selection=args.selection)
+            metrics = train_and_export(session, args)
             print(json.dumps(dict(cohort=COHORT, metrics=metrics, checkpoint=args.checkpoint, export=args.export)))
     else:
         try:
