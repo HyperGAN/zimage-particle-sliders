@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import torch
-from particle_sliders.inference import open_inference
+from .merge_reader import open_inference
 from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.response import open_response
 from .backend import COHORT, NAME, bundle_identity, file_sha256
