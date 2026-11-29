@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zimage-pg094-merge-provider"
+version = "0.1.0"
+description = "Signed adapter unions for the original PG 0.9.4 Z-Image runtime"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+  "embedded-zimage-shared-preview @ git+https://github.com/HyperGAN/zimage-particle-sliders.git@d6342cd76d9bfda802ada49da6ae73fce181211e",
+  "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging",
+]
+
+[project.entry-points."particle_sliders.merge_backends"]
+z-image-turbo-pg094 = "zimage_pg094_merging:merge"
+
+[tool.setuptools.packages.find]
+where = ["src"]

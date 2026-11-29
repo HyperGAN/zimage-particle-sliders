@@ -311,3 +311,17 @@ particle-slider-merge --model z-image-turbo --slider first.pt 0.8 --slider secon
 ```
 
 Pass `combined.safetensors` to the CPU or CUDA `response` command as `--artifact`. The output stores each constituent once and preserves its own projection. Its size follows the total unique input weights.
+
+### Archived PG 0.9.4 slider merges
+
+Install the `merge-pg094` subpackage in the original PG 0.9.4 environment to
+merge older native RAW adapters. The provider checks the recorded factory and
+base identity and saves each source's projection weights in a single file.
+
+```sh
+particle-slider-merge --model z-image-turbo-pg094 --slider first.pt 0.7 --slider second.pt -0.4 --out signed.safetensors
+```
+
+The archived CUDA consumer keeps the source model's recorded physical device,
+local FP32 checkpoint and execution settings. It supports native velocity
+responses on the original conditioning representation.
