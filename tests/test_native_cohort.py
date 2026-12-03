@@ -110,7 +110,7 @@ def test_shared_hndl_critic_outputs_vjps_and_penalty_second_derivatives():
         else: torch.testing.assert_close(a,b,atol=2e-7,rtol=3e-5)
 
 
-@pytest.mark.parametrize('preset',['bispf','bispf_optimized'])
+@pytest.mark.parametrize('preset',['unified_v17','bispf','bispf_optimized'])
 def test_actual_shared_updates_exact_resume_raw_strength_and_native_only_inference(staged,tmp_path,preset):
     native,rows,config=staged
     options=config.options; options['preset']=preset
@@ -157,7 +157,9 @@ def test_cli_default_uses_raw_weights_without_host_ema(staged, tmp_path):
           '--checkpoint', str(checkpoint), '--export', str(export)])
     packet = torch.load(export, weights_only=True)
     assert packet['selection'] == 'raw'
-    saved = torch.load(checkpoint, weights_only=True)['manifest']['config']
+    full = torch.load(checkpoint, weights_only=True)
+    assert full['payload']['game']['config']['recipe']['optimizer_family'] == 'unified_v17_equil'
+    saved = full['manifest']['config']
     config = SessionConfig(saved['backend'], saved['cohort'], **saved['options'])
     with open_response(config, resume=checkpoint) as session:
         assert session.ema.decay is None and session.ema.values is None
@@ -568,7 +570,9 @@ def test_direct_factory_success_restores_rng_and_binds_policy(staged):
     try:
         assert torch.equal(before,torch.get_rng_state())
         assert binding.inference.configuration['initialization']['policy']==product.INITIALIZATION_POLICY
-        assert product.COHORT.endswith('-v5')
+        assert product.COHORT.endswith('-v6')
+        assert binding.game.recipe.optimizer_family == 'unified_v17_equil'
+        assert binding.game.recipe.effective_critic_formulation == 'unified_v17'
         assert product.PROTOCOL=='embedded-zimage-native-4d-raw-velocity-v2'
         assert all(item.row.guidance==1. for item in binding.game.rows)
         row=binding.game.rows[0].row

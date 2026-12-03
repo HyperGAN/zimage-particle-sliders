@@ -1,9 +1,9 @@
-"""Additional explicit cached fresh095 owner; original entrypoints stay exact."""
+"""Explicit fresh training over completed cached fields."""
 from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
 import hashlib,torch
-from particle_sliders.engine import ConditionalParticleGAN
+from particle_sliders.engine import ConditionalParticleGAN, engine_options
 from embedded_zimage_shared.image_bindings import ImageResponseAdapter
 from embedded_zimage_shared.fibo_hndl import HNDLFieldCritic
 from embedded_zimage_shared import backend as cpu,cuda_backend as gpu
@@ -23,12 +23,12 @@ def configuration(value):
     if set(value)-allowed or value.get('runtime')not in('cpu-native-fp32','cuda-native-fp32'):
         raise ValueError('explicit original CPU or CUDA lane; old entrypoints/configs are not migrated')
     if (value.get('ema_decay','missing')is not None or value.get('base_precision')!='float32'
-            or tuple(value.get(k)for k in('pg_version','pg_source_profile','penalty_input_domain'))!=('0.11.1','release-0.11.1','continuous')):
-        raise ValueError('explicit RAW/noEMA/native-FP32/current095 continuous recipe required')
+            or tuple(value.get(k)for k in('pg_version','pg_source_profile','penalty_input_domain'))!=('0.16.0','release-0.16.0','auto')):
+        raise ValueError('explicit RAW/no-EMA/native-FP32 ParticleGAN 0.16.0 profile required')
     for key,low,high in(('steps',1,10000),('batch',2,512),('seed',0,2**63-101)):
         if type(value.get(key))is not int or not low<=value[key]<=high:raise ValueError('invalid '+key)
-    if value.get('preset')not in('bispf','bispf_optimized')or type(value.get('gradient_checkpointing'))is not bool:
-        raise ValueError('explicit original preset/checkpoint choice required')
+    if value.get('preset') not in cpu.PRESETSor type(value.get('gradient_checkpointing'))is not bool:
+        raise ValueError('explicit admitted preset/checkpoint choice required')
     cpu._core_gate();shape=cpu._shape(value.get('response_shape'))
     recipe_overrides(**{k:value.get(k)for k in('lr','d_lr_mult','prior_lr_mult')})
     cuda=value['runtime']=='cuda-native-fp32'
@@ -139,7 +139,8 @@ class Training(NativeOwner):
                 self.game=ConditionalParticleGAN(self.backend,to_device(prepared,self.config['device']),self.critic,
                     conditions=conditions.to(self.config['device']),particles=None,response_scale=1.0,
                     preset=self.config['preset'],total_steps=self.config['steps'],batch_size=self.config['batch'],seed=self.config['seed'],
-                    response_domain='continuous_field',recipe_overrides=recipe_overrides(**{k:self.config.get(k)for k in('lr','d_lr_mult','prior_lr_mult')}))
+                    response_domain='continuous_field',recipe_overrides=recipe_overrides(**{k:self.config.get(k)for k in ('lr','d_lr_mult','prior_lr_mult')}),
+                    **engine_options(self.config))
                 if self.game.prior is not None:raise RuntimeError('ZImage remains adapter-only, no bank')
                 if packet is not None:
                     self.game.load_state_dict(packet['game'])

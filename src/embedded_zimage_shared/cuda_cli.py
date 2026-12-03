@@ -9,6 +9,7 @@ from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.response import open_response
 from .cuda_backend import COHORT, NAME, bundle_identity, file_sha256
 from .cli_artifacts import train_and_export, validate_response_paths, validate_training_paths
+from .backend import DEFAULT_RECIPE, PRESETS
 from .learning_rates import recipe_overrides
 from .execution import CUDA_PROFILE, configure_execution_profile
 
@@ -24,7 +25,7 @@ def main(argv=None):
     train.add_argument('--stop-after', type=int)
     train.add_argument('--batch', type=int, default=2)
     train.add_argument('--seed', type=int, default=7)
-    train.add_argument('--preset', choices=['bispf','bispf_optimized'], default='bispf_optimized')
+    train.add_argument('--preset', choices=PRESETS, default=DEFAULT_RECIPE)
     train.add_argument('--lr', type=float, help='explicit base LR; omitted keeps official PG default')
     train.add_argument('--d-lr-mult', type=float, help='explicit critic/base multiplier')
     train.add_argument('--prior-lr-mult', type=float, help='unavailable: adapter-only model has no particle bank')
