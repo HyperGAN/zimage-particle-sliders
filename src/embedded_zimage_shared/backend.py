@@ -21,7 +21,8 @@ from embedded_zimage_shared.fibo_hndl import HNDLFieldCritic, verified_builder
 from particle_sliders.field_critic import seed_initialization_rng
 from particle_sliders.inference import InferenceBackend, InferenceBinding, native_identity
 from particle_sliders.lifecycle import Binding, native_cleanup, _restore_all
-from particle_sliders.engine import ConditionalParticleGAN
+from particlegan.recipes import DEFAULT_RECIPE
+from particle_sliders.engine import ConditionalParticleGAN, engine_options
 from particle_sliders.backends import ResponseRow
 from embedded_zimage_shared.image_bindings import ImageResponseAdapter, image_condition_features
 from particle_sliders.response import ResponseBackend, ResponseCapabilities
@@ -29,12 +30,14 @@ from .graphs import GRAPH_SHA256, ZImageLoRA, targets
 from .learning_rates import recipe_overrides
 
 NAME = 'embedded-zimage-shared'
-COHORT = 'embedded-zimage-adapter-gan-engine-hg-hndl010-v5'
+COHORT = 'embedded-zimage-adapter-gan-engine-hg-hndl010-v6'
 PROTOCOL = 'embedded-zimage-native-4d-raw-velocity-v2'
-CORE_COMMIT = 'ec1161f5d74481be3540cb0dfa63d0e8f8b54e90'
-CORE_HASHES = {'engine.py': '319653b84699d53a07af7cfff795b2887ba38029dd914aaf905a0ee094a594df',
- 'lifecycle.py': 'e2b08a36b30eac08505d19b0d22e9aefd226b91893b3ddaf950d94cc8f6c1546',
- 'inference.py': '5ba3cfa3df3a3afce0b7b4d9b011ffa2b8585b48b531c36c3122d7983231ddbe'}
+CORE_COMMIT = '317e0c1c1a234db5d440ab3fad97f50b62e0a04b'
+CORE_HASHES = {
+    'engine.py': '8e855869fe2f0f3bfd19fe0ccfd2c449a256be84713b7128dfece0ddb155960f',
+    'lifecycle.py': 'e2b08a36b30eac08505d19b0d22e9aefd226b91893b3ddaf950d94cc8f6c1546',
+    'inference.py': '60ba1364f67a69e2a2b055cc4d27678e2f2159d98f45bf95090d3bcdce923ed6',
+}
 
 
 INITIALIZATION_POLICY = 'scoped-cpu-initialization-streams-v1'
@@ -188,8 +191,8 @@ def source_closure(root):
 def _core_gate():
     import particle_sliders
     root = Path(particle_sliders.__file__).parent
-    if version('particle-sliders-core') != '0.15.2' or version('diffusers') != '0.42.1':
-        raise ValueError('isolated core0.15/diffusers0.42.1 preview required')
+    if version('particle-sliders-core') != '0.16.0' or version('diffusers') != '0.42.1':
+        raise ValueError('isolated core0.16/diffusers0.42.1 preview required')
     profile = json.loads(Path(__file__).with_name('source_profile.json').read_text())
     dependency = distribution('particle-sliders-core')
     origin = json.loads(dependency.read_text('direct_url.json') or '{}')
@@ -215,8 +218,8 @@ def _core_gate():
         raise ValueError('product HNDL graph source differs from the declared cohort')
     from particle_sliders.engine import PG_SOURCE_PROFILE, PG_VERSION
     from particle_sliders.engine import _released_sources
-    if (PG_VERSION, PG_SOURCE_PROFILE) != ('0.11.1', 'release-0.11.1'):
-        raise ValueError('official ParticleGAN 0.11.1 profile required')
+    if (PG_VERSION, PG_SOURCE_PROFILE) != ('0.16.0', 'release-0.16.0'):
+        raise ValueError('official ParticleGAN 0.16.0 profile required')
     _released_sources(profile=PG_SOURCE_PROFILE)
     verified_builder()
 
@@ -231,8 +234,19 @@ def _shape(value):
 
 def capabilities(options):
     return ResponseCapabilities('adapter_gan', 'image', 'raw_flow_velocity', 'continuous_field',
-        _shape(options.get('response_shape', [1,4,4,4])), '0.11.1', 'release-0.11.1',
+        _shape(options.get('response_shape', [1,4,4,4])), '0.16.0', 'release-0.16.0',
         base_precisions=('float32',), qualification='tiny native API CPU fixtures only; pretrained/GPU unqualified')
+
+
+PRESETS = (DEFAULT_RECIPE, 'bispf', 'bispf_optimized')
+
+
+def validate_training_policy(options):
+    if options.get('ema_decay') is not None:
+        raise ValueError('Z-Image fresh training requires RAW weights and ema_decay=None')
+    if options.get('preset', DEFAULT_RECIPE) not in PRESETS:
+        raise ValueError('choose an admitted ParticleGAN preset')
+    return engine_options(options)
 
 
 def validate(options):
@@ -244,12 +258,11 @@ def validate(options):
     recipe_overrides(**{name:options.get(name) for name in ('lr','d_lr_mult','prior_lr_mult')})
     if 'dummy' in options and type(options['dummy']) is not bool:
         raise ValueError('dummy must be an actual boolean fixture marker')
+    validate_training_policy(options)
     _core_gate()
     shape = _shape(options.get('response_shape'))
     if options.get('base_precision', 'float32') != 'float32':
         raise ValueError('this preview admits float32 CPU only')
-    if options.get('preset', 'bispf_optimized') not in ('bispf', 'bispf_optimized'):
-        raise ValueError('choose an existing shared BISPF preset')
     actual = bundle_identity(options['model_dir'])
     if actual != options.get('model_identity') or shape[1] != actual['config']['in_channels']:
         raise ValueError('native model/source/geometry identity differs before attachment')
@@ -372,6 +385,7 @@ def _observe(adapter):
 
 
 def prepare(options, *, model=None):
+    validate_training_policy(options)
     recipe_overrides(**{name:options.get(name) for name in ('lr','d_lr_mult','prior_lr_mult')})
     initialization = initialization_identity(options.get('seed', 7))
     with initialization_scope(initialization, 'preparation'):
@@ -387,10 +401,10 @@ def _prepare(options, *, model, initialization):
         with initialization_scope(initialization, 'critic'):
             critic = HNDLFieldCritic(options['response_shape'][1], features.shape[1], tuple(options['response_shape'][2:]))
         game = ConditionalParticleGAN(adapter, rows, critic, conditions=features,
-            preset=options.get('preset', 'bispf_optimized'), total_steps=options.get('steps',4),
+            preset=options.get('preset', DEFAULT_RECIPE), total_steps=options.get('steps',4),
             batch_size=options.get('batch',2), seed=options.get('seed',7), response_domain='continuous_field',
             recipe_overrides=recipe_overrides(**{name:options.get(name)
-                for name in ('lr','d_lr_mult','prior_lr_mult')}))
+                for name in ('lr','d_lr_mult','prior_lr_mult')}), **engine_options(options))
         configuration = dict(model_identity=options['model_identity'], response_shape=options['response_shape'],
             initialization=initialization)
         spec = INFERENCE_BACKEND.specification(adapter, model_identity=options['model_identity'],

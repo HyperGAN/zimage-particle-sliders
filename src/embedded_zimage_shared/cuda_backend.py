@@ -26,7 +26,7 @@ from .graphs import ZImageLoRA, targets
 from .learning_rates import recipe_overrides
 
 NAME = 'embedded-zimage-cuda-fp32'
-COHORT = 'embedded-zimage-adapter-gan-engine-hg-hndl010-cuda-v1'
+COHORT = 'embedded-zimage-adapter-gan-engine-hg-hndl010-cuda-v2'
 PROTOCOL = 'embedded-zimage-native-4d-raw-velocity-cuda-v1'
 BACKEND_FILE = Path(__file__)
 file_sha256 = cpu.file_sha256
@@ -89,7 +89,7 @@ def initialization_scope(identity, component, policy):
 
 def capabilities(options):
     return ResponseCapabilities('adapter_gan', 'image', 'raw_flow_velocity', 'continuous_field',
-        cpu._shape(options.get('response_shape', [1,4,4,4])), '0.11.1', 'release-0.11.1',
+        cpu._shape(options.get('response_shape', [1,4,4,4])), '0.16.0', 'release-0.16.0',
         base_precisions=('float32',), qualification='separate CUDA FP32 execution profile; pretrained quality/resources unqualified')
 
 
@@ -102,11 +102,10 @@ def validate(options):
     recipe_overrides(**{name:options.get(name) for name in ('lr','d_lr_mult','prior_lr_mult')})
     if 'dummy' in options and type(options['dummy']) is not bool:
         raise ValueError('dummy must be an actual boolean fixture marker')
+    cpu.validate_training_policy(options)
     execution_policy(options)  # No model/file/CUDA allocation before explicit policy.
     cpu._core_gate()
     shape = cpu._shape(options.get('response_shape'))
-    if options.get('preset', 'bispf_optimized') not in ('bispf','bispf_optimized'):
-        raise ValueError('choose an existing shared BISPF preset')
     actual = bundle_identity(options['model_dir'], options=options)
     if actual != options.get('model_identity') or shape[1] != actual['config']['in_channels']:
         raise ValueError('CUDA native model/source/geometry identity differs before attachment')
@@ -248,6 +247,7 @@ def stage_row(row,device):
 
 
 def prepare(options, *, model=None):
+    engine_policy = cpu.validate_training_policy(options)
     recipe_overrides(**{name:options.get(name) for name in ('lr','d_lr_mult','prior_lr_mult')})
     policy=execution_policy(options)
     initialization=initialization_identity(options.get('seed',7),policy)
@@ -260,9 +260,10 @@ def prepare(options, *, model=None):
             features=image_condition_features(rows)
             with initialization_scope(initialization,'critic',policy):
                 critic=HNDLFieldCritic(options['response_shape'][1],features.shape[1],tuple(options['response_shape'][2:])).to(policy['device'])
-            game=ConditionalParticleGAN(adapter,rows,critic,conditions=features,preset=options.get('preset','bispf_optimized'),
+            game=ConditionalParticleGAN(adapter,rows,critic,conditions=features,preset=options.get('preset',cpu.DEFAULT_RECIPE),
                 total_steps=options.get('steps',4),batch_size=options.get('batch',2),seed=options.get('seed',7),
-                response_domain='continuous_field',recipe_overrides=recipe_overrides(**{n:options.get(n) for n in ('lr','d_lr_mult','prior_lr_mult')}))
+                response_domain='continuous_field',recipe_overrides=recipe_overrides(**{n:options.get(n) for n in ('lr','d_lr_mult','prior_lr_mult')}),
+                **engine_policy)
             configuration=dict(model_identity=options['model_identity'],response_shape=options['response_shape'],
                 initialization=initialization,runtime_profile=CUDA_PROFILE,device='cuda:0',base_precision='float32',
                 gradient_checkpointing=policy['gradient_checkpointing'])

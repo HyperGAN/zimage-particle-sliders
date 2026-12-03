@@ -1,4 +1,4 @@
-"""Explicit new cached fresh095 opt-in; original product routes stay unchanged."""
+"""Explicit scoped training over completed cached fields."""
 PROFILE='zimage-explicit-cached-scoped-v1'
 from .util import Checkpoint,file_pin
 

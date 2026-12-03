@@ -1,6 +1,6 @@
 > **Calculated memory planning:** training **144 GiB VRAM / 64 GiB host RAM** (512×512, B=2, FP32 staged model/LoRA/critic); single RAW response **32 GiB VRAM / 64 GiB host RAM** (512×512). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
 
-> **Current source uses Particle Sliders core 0.15.2 and ParticleGAN 0.11.1.** Start a fresh cohort. Earlier software qualification and measured results retain their original pins.
+> **Fresh training uses stock Unified v17 from [ParticleGAN 0.16.0](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.16.0) with Particle Sliders core 0.16.0.** Use the [original source](https://github.com/HyperGAN/zimage-particle-sliders/tree/7d8c8979250c7f11e9f8c8d3e411d305ea16eed8) to replay saved ParticleGAN 0.11.1 runs.
 
 # Z-Image particle sliders
 
@@ -17,12 +17,12 @@ original checkpoint/source identities are unchanged.
 Explicit LR controls and qualification scope: [LEARNING-RATES.md](LEARNING-RATES.md).
 
 This is the canonical repository for the opt-in Z-Image shared-game CPU preview.
-The active distribution is `embedded-zimage-shared-preview` version `0.1.4`, with
+The active distribution is `embedded-zimage-shared-preview` version `0.1.5`, with
 import namespace `embedded_zimage_shared` and cohort
-`embedded-zimage-adapter-gan-engine-hg-hndl010-v5`.
+`embedded-zimage-adapter-gan-engine-hg-hndl010-v6`.
 
 The active candidate pins shared core
-`ec1161f5d74481be3540cb0dfa63d0e8f8b54e90`, including the merged shared
+`317e0c1c1a234db5d440ab3fad97f50b62e0a04b`, including the merged shared
 plan and isolated execution APIs. This does not qualify a
 pretrained Z-Image model, GPU training, production resources, image quality or
 new response domains. This product is tested with tiny random native models on
@@ -41,7 +41,7 @@ python3.11 -m venv .venv
 ```
 
 The exact Git dependency and subdirectory are declared in `pyproject.toml`.
-The core pins official ParticleGAN 0.11.1. This product pins HyperGAN
+The core pins official ParticleGAN 0.16.0. This product pins HyperGAN
 `5f368a3770cf5bdae0448995c9f76e29af8049f7` and HNDL 0.10.0 directly, and owns
 the MIT-licensed image binding, HNDL graph sources and builder checks adapted
 from the pinned core source. The recursive lock covers every installed core source/data
@@ -98,13 +98,9 @@ inference without training rows, critics or optimizers.
 
 ## Artifact and review boundaries
 
-New training uses the selected upstream ParticleGAN recipe with RAW weights
-for training, evaluation, export and inference. Both CPU and CUDA CLIs leave
-`ema_decay=None` when `--ema-decay` is omitted, and default `--selection` to
-`raw`; keep those defaults. Do not maintain or compare EMA weights, add
-checkpoint averaging, or select EMA exports. Optional EMA flags remain only
-for compatibility with historical configurations and conformance coverage;
-they are not recommended for new ParticleGAN runs.
+New training uses RAW weights for training, evaluation, export and inference.
+Both CLIs use the stock Unified v17 recipe by default and set `ema_decay=None`.
+Pass an admitted `--preset` to select an explicit comparison recipe for a new cohort.
 
 Version 0.1.2/cohort v3 remains bound to core `7a8a321d04323d49319d0b08e6093a0ddce36b27`
 and its original source pin. Version 0.1.4/cohort v5 uses a new exact core/source identity and refuses
