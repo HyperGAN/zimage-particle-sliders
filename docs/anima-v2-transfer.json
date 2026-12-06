@@ -1,0 +1,111 @@
+{
+  "formulation": "anima-2b-v2",
+  "historical_PG_0_16_0": {
+    "passed": 3,
+    "regression": "test_actual_shared_updates_exact_resume_raw_strength_and_native_only_inference",
+    "source": "726c824c7bc818a9c75af600d1488b845647083c"
+  },
+  "installed_training_and_raw_registrations": true,
+  "native_fixture": {
+    "completed_steps": 2,
+    "core_revision": "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03",
+    "diffusers": "0.42.1",
+    "dtype": "torch.float32",
+    "particlegan": "0.16.2",
+    "projections": [
+      "lora_unet-noise_refiner-0-attention-to_q",
+      "lora_unet-noise_refiner-0-attention-to_k",
+      "lora_unet-noise_refiner-0-attention-to_v",
+      "lora_unet-noise_refiner-0-attention-to_out-0",
+      "lora_unet-context_refiner-0-attention-to_q",
+      "lora_unet-context_refiner-0-attention-to_k",
+      "lora_unet-context_refiner-0-attention-to_v",
+      "lora_unet-context_refiner-0-attention-to_out-0",
+      "lora_unet-layers-0-attention-to_q",
+      "lora_unet-layers-0-attention-to_k",
+      "lora_unet-layers-0-attention-to_v",
+      "lora_unet-layers-0-attention-to_out-0"
+    ],
+    "qualification": "random tiny native CPU transformer with two training updates",
+    "raw_off_on_abs_max": 0.1541474163532257,
+    "raw_off_on_rms": 0.06273641437292099,
+    "raw_reload_off_abs_max_error": 0.0,
+    "raw_reload_on_abs_max_error": 0.0,
+    "response_shape": [
+      1,
+      4,
+      4,
+      4
+    ],
+    "resume_from": 1,
+    "tensor_source": "model-native velocity under the same frozen neutral condition",
+    "test_sha256": "6400fd0908dfb3a22ef87abbe444292bea4792140d2778e49dcaf4c9e486435e",
+    "torch": "2.13.0+cpu",
+    "uninterrupted_vs_resumed": "exact FULL packet after two updates"
+  },
+  "pretrained": {
+    "base": "Tongyi-MAI/Z-Image-Turbo",
+    "cpu_threads": 3,
+    "diffusers": "0.42.1",
+    "formulation": {
+      "alpha": 8,
+      "branch_width": 96,
+      "condition": "target-neutral",
+      "coordinates": "absolute",
+      "critic": "paired-form-mlp",
+      "critic_width": 128,
+      "ema_decay": null,
+      "formulation": "anima-2b-v2",
+      "generator": "cycle28",
+      "hidden_layers": 2,
+      "particle_dim": 4,
+      "particles": 256,
+      "per_position": true,
+      "preset": "unified_v17",
+      "rank": 16,
+      "response_scale": 1.0,
+      "router_width": 16,
+      "routing": "dense-softmax",
+      "score_bound": 0,
+      "shared_cloud": true,
+      "sigma": 0.15,
+      "spectral_norm": true,
+      "weights": "RAW",
+      "zero_init_up": true
+    },
+    "fresh_on_max_absolute_error": 0.0,
+    "local_bundle": "zimage-turbo-f332072-fp32-unsharded-v2",
+    "model_identity": {
+      "files": {
+        "config.json": "a11699e56c24be9a1293aaad8e4a4eb3e08511d85e5e7fc494983af626cd990d",
+        "diffusion_pytorch_model.safetensors": "2330dc3fe2e562f8842cf6488f0978afd4ccf42d1489103806ab35d0add388c2"
+      },
+      "state_sha256": "71abead0faa2ad2dab086598317d9e0101e7e174b6447cfa0dd80ab1d6881950"
+    },
+    "native_response_shape": [
+      1,
+      16,
+      4,
+      4
+    ],
+    "off_max_absolute_error": 0.0,
+    "particlegan": "0.16.2",
+    "peak_process_rss_gib": 23.53447723388672,
+    "perturbation_response_max": 5.2303075790405273e-05,
+    "perturbation_response_rms": 1.8109038137481548e-05,
+    "perturbed_projection": "lora_unet-layers-29-attention-to_out-0",
+    "perturbed_up_normal_std": 0.01,
+    "projection_sites": 136,
+    "qualification": "pretrained CPU native attachment and response only",
+    "role_counts": {
+      "to_k": 34,
+      "to_out-0": 34,
+      "to_q": 34,
+      "to_v": 34
+    },
+    "seed": 19,
+    "torch": "2.13.0+cpu",
+    "trained_steps": 0,
+    "wall_seconds": 360.03
+  }
+}

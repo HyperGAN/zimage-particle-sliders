@@ -27,7 +27,8 @@ def main(argv=None):
     train.add_argument('--preset', choices=PRESETS, default=DEFAULT_RECIPE)
     train.add_argument('--lr', type=float, help='explicit base LR; omitted keeps official PG default')
     train.add_argument('--d-lr-mult', type=float, help='explicit critic/base multiplier')
-    train.add_argument('--prior-lr-mult', type=float, help='unavailable: adapter-only model has no particle bank')
+    train.add_argument('--prior-lr-mult', type=float, help='paired-form particle-bank learning-rate multiplier')
+    train.add_argument('--formulation', choices=['anima-2b-v2', 'historical'])
     train.add_argument('--resume')
     train.add_argument('--checkpoint', required=True)
     train.add_argument('--export', required=True)
@@ -41,19 +42,23 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == 'train':
         try:
-            rates=recipe_overrides(lr=args.lr,d_lr_mult=args.d_lr_mult,prior_lr_mult=args.prior_lr_mult)
+            from .anima_v2 import NAME as V2_NAME, cli_formulation, open_training
+            fresh_profile = cli_formulation(args, NAME)
+            rates = ({key: getattr(args, key) for key in ('lr', 'd_lr_mult', 'prior_lr_mult') if getattr(args, key) is not None}
+                     if fresh_profile else recipe_overrides(lr=args.lr, d_lr_mult=args.d_lr_mult, prior_lr_mult=args.prior_lr_mult))
             validate_training_paths(rows=args.rows, resume=args.resume,
                                     checkpoint=args.checkpoint, export=args.export)
         except ValueError as exc:
             parser.error(str(exc))
-        config = SessionConfig(NAME, COHORT, model_dir=str(Path(args.model_dir).resolve()),
+        config = SessionConfig(V2_NAME if fresh_profile else NAME, COHORT + "-anima-v2" if fresh_profile else COHORT, model_dir=str(Path(args.model_dir).resolve()),
             model_identity=bundle_identity(args.model_dir), rows=str(Path(args.rows).resolve()),
             rows_sha256=file_sha256(args.rows),
             response_shape=args.shape, steps=args.steps, batch=args.batch, seed=args.seed,
             preset=args.preset, ema_decay=None, base_precision='float32', **rates)
-        with open_response(config, resume=args.resume) as session:
+        opener = open_training if fresh_profile else open_response
+        with opener(config, resume=args.resume) as session:
             metrics = train_and_export(session, args)
-            print(json.dumps(dict(cohort=COHORT, metrics=metrics, checkpoint=args.checkpoint, export=args.export)))
+            print(json.dumps(dict(cohort=config.cohort, metrics=metrics, checkpoint=args.checkpoint, export=args.export)))
     else:
         try:
             validate_response_paths(request=args.request, artifact=args.artifact, output=args.output)

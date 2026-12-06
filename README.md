@@ -1,5 +1,19 @@
 > **Calculated memory planning:** training **144 GiB VRAM / 64 GiB host RAM** (512×512, B=2, FP32 staged model/LoRA/critic); single RAW response **32 GiB VRAM / 64 GiB host RAM** (512×512). See [MEMORY.md](MEMORY.md) for checkpointed/phase variants, attention fallback and exact limits. These are conservative calculated budgets, not measured peaks.
 
+
+## Fresh training
+
+New Z-Image Turbo runs use `anima-2b-v2` with stock ParticleGAN 0.16.2, `unified_v17`, sigma 0.15 and RAW weights. Its cycle28 generator uses rank 16, alpha 8, a shared 256×4 bank and a width-96 routed branch. The width-128 paired critic scores the candidate and reference against the same frozen neutral, with spectral normalization on its three linear layers.
+
+The critic scores each position of the native BCHW velocity. Q/K/V/O branches cover the native main and refiner Attention modules, including different Q and K/V widths. The CPU and CUDA commands retain their separate execution and teacher-row identity checks.
+
+Run `embedded-zimage-shared train` on CPU or `embedded-zimage-cuda train` on an admitted GPU with the usual model, rows, shape, checkpoint and export arguments. Both select `embedded-zimage-anima-v2` for fresh training. Resume chooses the formulation recorded in the FULL.
+
+The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. The pretrained CPU check found all 136 native projections. Both OFF and the fresh zero-up slider matched the frozen model exactly. A controlled change to a single output projection produced a nonzero response. The [transfer receipt](docs/anima-v2-transfer.json) records the values, and the [CPU probe](scripts/qualify_anima_v2_cpu.py) reproduces them from the staged FP32 bundle. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `726c824c7bc818a9c75af600d1488b845647083c`.
+
+## Historical product profiles and results
+
+
 > **Fresh training uses stock Unified v17 from [ParticleGAN 0.16.0](https://github.com/HyperGAN/ParticleGAN/releases/tag/v0.16.0) with Particle Sliders core 0.16.0.** Use the [original source](https://github.com/HyperGAN/zimage-particle-sliders/tree/7d8c8979250c7f11e9f8c8d3e411d305ea16eed8) to replay saved ParticleGAN 0.11.1 runs.
 
 # Z-Image particle sliders
@@ -17,11 +31,11 @@ original checkpoint/source identities are unchanged.
 Explicit LR controls and qualification scope: [LEARNING-RATES.md](LEARNING-RATES.md).
 
 This is the canonical repository for the opt-in Z-Image shared-game CPU preview.
-The active distribution is `embedded-zimage-shared-preview` version `0.1.5`, with
+The historical distribution is `embedded-zimage-shared-preview` version `0.1.5`, with
 import namespace `embedded_zimage_shared` and cohort
 `embedded-zimage-adapter-gan-engine-hg-hndl010-v6`.
 
-The active candidate pins shared core
+The historical candidate pins shared core
 `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`, including the merged shared
 plan and isolated execution APIs. This does not qualify a
 pretrained Z-Image model, GPU training, production resources, image quality or
