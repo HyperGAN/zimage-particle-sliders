@@ -1,14 +1,18 @@
 import torch
+import pytest
 from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.inference import open_inference
 from embedded_zimage_shared.anima_v2 import NATIVE_BACKEND, NAME, open_training
 from .test_native_cohort import equal, staged
 
 
+@pytest.mark.parametrize("staged", [(4,4),(32,18)], indirect=True, ids=["small", "large-penalty"])
 def test_paired_native_train_resume_raw(staged):
     _, _, config = staged
     config = SessionConfig(NAME, "tiny-zimage-paired", **dict(config.options, steps=2))
     with open_training(config) as session:
+        if config.options["response_shape"][1] == 32:
+            assert session.game.rows[0].target.shape == (1,32,18,18)
         session.train(stop_after=1)
         full = session.checkpoint()
         session.train()

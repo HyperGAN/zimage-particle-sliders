@@ -34,24 +34,25 @@ def equal(a,b):
     else: assert a==b
 
 
-def model():
-    return ZImageTransformer2DModel(all_patch_size=(2,), all_f_patch_size=(1,), in_channels=4,
+def model(channels=4):
+    return ZImageTransformer2DModel(all_patch_size=(2,), all_f_patch_size=(1,), in_channels=channels,
         dim=32,n_layers=1,n_refiner_layers=1,n_heads=4,n_kv_heads=2,cap_feat_dim=16,
         axes_dims=[4,2,2],axes_lens=[128,128,128])
 
 
 @pytest.fixture
-def staged(tmp_path):
+def staged(tmp_path, request):
+    channels, side = getattr(request, "param", (4, 4))
     with torch.random.fork_rng(devices=[]):
         torch.default_generator.manual_seed(23)
-        native=model()
+        native=model(channels)
         native.save_pretrained(tmp_path/'model')
         identity=product.bundle_identity(tmp_path/'model')
         rows=[dict(neutral={'embeds':torch.randn(3,16)},positive={'embeds':torch.randn(4,16)},
-            negative={'embeds':torch.randn(2,16)},latent=torch.randn(1,4,4,4),timestep=torch.tensor(300.+i*100.)) for i in range(3)]
+            negative={'embeds':torch.randn(2,16)},latent=torch.randn(1,channels,side,side),timestep=torch.tensor(300.+i*100.)) for i in range(3)]
         torch.save(dict(schema=product.PROTOCOL,model_identity=identity,rows=rows),tmp_path/'rows.pt')
     config=SessionConfig(product.NAME,product.COHORT,model_dir=str(tmp_path/'model'),model_identity=identity,
-        rows=str(tmp_path/'rows.pt'),rows_sha256=product.file_sha256(tmp_path/'rows.pt'),response_shape=[1,4,4,4],steps=4,batch=2,seed=7,ema_decay=None)
+        rows=str(tmp_path/'rows.pt'),rows_sha256=product.file_sha256(tmp_path/'rows.pt'),response_shape=[1,channels,side,side],steps=4,batch=2,seed=7,ema_decay=None)
     return native,rows,config
 
 
