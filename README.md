@@ -9,7 +9,7 @@ The critic scores each position of the native BCHW velocity. Q/K/V/O branches co
 
 Run `embedded-zimage-shared train` on CPU or `embedded-zimage-cuda train` on an admitted GPU with the usual model, rows, shape, checkpoint and export arguments. Both select `embedded-zimage-anima-v2` for fresh training. Resume chooses the formulation recorded in the FULL.
 
-The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `726c824c7bc818a9c75af600d1488b845647083c`.
+The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. The pretrained CPU check found all 136 native projections. Both OFF and the fresh zero-up slider matched the frozen model exactly. A controlled change to a single output projection produced a nonzero response. The [transfer receipt](docs/anima-v2-transfer.json) records the values, and the [CPU probe](scripts/qualify_anima_v2_cpu.py) reproduces them from the staged FP32 bundle. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `726c824c7bc818a9c75af600d1488b845647083c`.
 
 ## Historical product profiles and results
 
