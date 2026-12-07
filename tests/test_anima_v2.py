@@ -1,9 +1,28 @@
 import torch
 import pytest
+from types import SimpleNamespace
 from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.inference import open_inference
-from embedded_zimage_shared.anima_v2 import NATIVE_BACKEND, NAME, open_training
+from embedded_zimage_shared.anima_v2 import NATIVE_BACKEND, NAME, cli_formulation, open_training
+from embedded_zimage_shared import backend, cli, cuda_cli
 from .test_native_cohort import equal, staged
+
+
+@pytest.mark.parametrize("command", [cli.main, cuda_cli.main])
+def test_train_help_keeps_recipe_internal(command, capsys):
+    with pytest.raises(SystemExit) as error:
+        command(["train", "--help"])
+    assert error.value.code == 0
+    assert "--formulation" not in capsys.readouterr().out
+
+
+def test_fresh_recipe_and_saved_training_identity(monkeypatch):
+    assert cli_formulation(SimpleNamespace(resume=None, formulation=None), backend.NAME)
+    with pytest.raises(ValueError, match="saved training checkpoint"):
+        cli_formulation(SimpleNamespace(resume=None, formulation="historical"), backend.NAME)
+    packet = {"manifest": {"config": {"backend": backend.NAME}}}
+    monkeypatch.setattr("particle_sliders.lifecycle.read_packet", lambda _: packet)
+    assert not cli_formulation(SimpleNamespace(resume="saved.pt", formulation=None), backend.NAME)
 
 
 @pytest.mark.parametrize("staged", [(4,4),(32,18)], indirect=True, ids=["small", "large-penalty"])
