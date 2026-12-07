@@ -35,7 +35,9 @@ def cli_formulation(args, historical_name):
         if args.formulation and fresh != (args.formulation == PROFILE):
             raise ValueError("Formulation must match the original FULL")
         return fresh
-    return args.formulation != "historical"
+    if args.formulation == "historical":
+        raise ValueError("Use a saved training checkpoint to continue with its original recipe")
+    return True
 
 
 def is_cuda(options):

@@ -28,7 +28,7 @@ def main(argv=None):
     train.add_argument('--lr', type=float, help='explicit base LR; omitted keeps official PG default')
     train.add_argument('--d-lr-mult', type=float, help='explicit critic/base multiplier')
     train.add_argument('--prior-lr-mult', type=float, help='paired-form particle-bank learning-rate multiplier')
-    train.add_argument('--formulation', choices=['anima-2b-v2', 'historical'])
+    train.add_argument('--formulation', choices=['anima-2b-v2', 'historical'], help=argparse.SUPPRESS)
     train.add_argument('--resume')
     train.add_argument('--checkpoint', required=True)
     train.add_argument('--export', required=True)
