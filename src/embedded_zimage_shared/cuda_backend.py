@@ -260,7 +260,7 @@ def prepare(options, *, model=None):
             features=image_condition_features(rows)
             with initialization_scope(initialization,'critic',policy):
                 critic=HNDLFieldCritic(options['response_shape'][1],features.shape[1],tuple(options['response_shape'][2:])).to(policy['device'])
-            game=ConditionalParticleGAN(adapter,rows,critic,conditions=features,preset=options.get('preset',cpu.DEFAULT_RECIPE),
+            game=ConditionalParticleGAN(adapter,rows,critic,conditions=features,preset=options.get('preset',cpu.STOCK_PRESET),
                 total_steps=options.get('steps',4),batch_size=options.get('batch',2),seed=options.get('seed',7),
                 response_domain='continuous_field',recipe_overrides=recipe_overrides(**{n:options.get(n) for n in ('lr','d_lr_mult','prior_lr_mult')}),
                 **engine_policy)

@@ -4,7 +4,7 @@ from pathlib import Path
 import math
 
 import torch
-from particle_sliders.anima_v2 import PROFILE, PairedFormCritic, geometry
+from particle_sliders.anima_v2 import PG_SOURCE_PROFILE, PG_VERSION, PROFILE, PRESET, PairedFormCritic, geometry
 from particle_sliders.anima_v2_attachment import (Cycle28AttentionAdapter, NativeConstruction,
     PairedFieldRows, ProjectionSlice, open_native_training, paired_native_game)
 from particle_sliders.engine import _identity
@@ -46,7 +46,7 @@ def is_cuda(options):
 
 def capabilities(options):
     return replace(cpu.capabilities(options), generator_arm="routed_particle_gan",
-                   pg_version="0.16.2", pg_source_profile="release-0.16.2")
+                   pg_version=PG_VERSION, pg_source_profile=PG_SOURCE_PROFILE)
 
 
 def validate(options):
@@ -55,7 +55,7 @@ def validate(options):
     if is_cuda(options):
         allowed |= {"device", "runtime_profile", "gradient_checkpointing"}
         execution_policy(options)
-    if (set(options) - allowed or options.get("ema_decay") is not None or options.get("preset", "unified_v17") != "unified_v17"
+    if (set(options) - allowed or options.get("ema_decay") is not None or options.get("preset", PRESET) != PRESET
             or options.get("base_precision", "float32") != "float32"):
         raise ValueError("Z-Image paired form requires its native FP32 profile, unified_v17 and RAW weights")
     for key in ("lr", "d_lr_mult", "prior_lr_mult"):

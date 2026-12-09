@@ -43,10 +43,32 @@ def test_paired_native_train_resume_raw(staged):
         expected_off = resumed.evaluate(0, strength=0)
         expected_on = resumed.evaluate(0, strength=1)
         native_row = resumed.game.rows[0].row
-    assert full["payload"]["game"]["config"]["pg_version"] == "0.16.2"
+    assert full["payload"]["game"]["config"]["pg_version"] == "0.17.0"
     assert not torch.equal(expected_off, expected_on)
     assert raw["specification"]["configuration"]["architecture"]["rank"] == 16
     with open_inference(raw, backend=NATIVE_BACKEND, operation="response", options={"model_dir":config.options["model_dir"]}) as session:
         request = dict(latent=native_row.latent, condition=native_row.neutral, timestep=native_row.timestep)
         torch.testing.assert_close(session.response(strength=0, **request), expected_off)
         torch.testing.assert_close(session.response(strength=1, **request), expected_on)
+
+
+def test_installed_paired_backend_loads_current_full_and_raw(staged):
+    from particle_sliders.response import response_backend
+
+    _, _, original = staged
+    config = SessionConfig(NAME, "zimage-load", **dict(original.options, preset=backend.STOCK_PRESET))
+    installed = response_backend(NAME)
+    assert installed.capabilities.pg_version == "0.17.0"
+    with open_training(config) as session:
+        assert session.game.signature["pg_version"] == "0.17.0"
+        assert session.game.recipe.effective_critic_formulation == "unified_v17"
+        full = session.checkpoint()
+        raw = session.export_inference()
+        row = session.game.rows[0].row
+        expected = session.evaluate(0, strength=1)
+    with open_training(config, resume=full) as session:
+        assert session.game.completed_steps == 0
+        torch.testing.assert_close(session.evaluate(0, strength=1), expected)
+    with open_inference(raw, operation="response", options={"model_dir": config.options["model_dir"]}) as session:
+        request = dict(latent=row.latent, condition=row.neutral, timestep=row.timestep)
+        torch.testing.assert_close(session.response(strength=1, **request), expected)
