@@ -21,7 +21,6 @@ from embedded_zimage_shared.fibo_hndl import HNDLFieldCritic, verified_builder
 from particle_sliders.field_critic import seed_initialization_rng
 from particle_sliders.inference import InferenceBackend, InferenceBinding, native_identity
 from particle_sliders.lifecycle import Binding, native_cleanup, _restore_all
-from particlegan.recipes import DEFAULT_RECIPE
 from particle_sliders.engine import ConditionalParticleGAN, engine_options
 from particle_sliders.backends import ResponseRow
 from embedded_zimage_shared.image_bindings import ImageResponseAdapter, image_condition_features
@@ -238,13 +237,14 @@ def capabilities(options):
         base_precisions=('float32',), qualification='tiny native API CPU fixtures only; pretrained/GPU unqualified')
 
 
-PRESETS = (DEFAULT_RECIPE, 'bispf', 'bispf_optimized')
+STOCK_PRESET = 'unified_v17'
+PRESETS = (STOCK_PRESET, 'bispf', 'bispf_optimized')
 
 
 def validate_training_policy(options):
     if options.get('ema_decay') is not None:
         raise ValueError('Z-Image fresh training requires RAW weights and ema_decay=None')
-    if options.get('preset', DEFAULT_RECIPE) not in PRESETS:
+    if options.get('preset', STOCK_PRESET) not in PRESETS:
         raise ValueError('choose an admitted ParticleGAN preset')
     return engine_options(options)
 
@@ -401,7 +401,7 @@ def _prepare(options, *, model, initialization):
         with initialization_scope(initialization, 'critic'):
             critic = HNDLFieldCritic(options['response_shape'][1], features.shape[1], tuple(options['response_shape'][2:]))
         game = ConditionalParticleGAN(adapter, rows, critic, conditions=features,
-            preset=options.get('preset', DEFAULT_RECIPE), total_steps=options.get('steps',4),
+            preset=options.get('preset', STOCK_PRESET), total_steps=options.get('steps',4),
             batch_size=options.get('batch',2), seed=options.get('seed',7), response_domain='continuous_field',
             recipe_overrides=recipe_overrides(**{name:options.get(name)
                 for name in ('lr','d_lr_mult','prior_lr_mult')}), **engine_options(options))
