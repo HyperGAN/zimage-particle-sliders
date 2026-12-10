@@ -27,7 +27,7 @@ def configuration(value):
         raise ValueError('explicit RAW/no-EMA/native-FP32 ParticleGAN 0.16.0 profile required')
     for key,low,high in(('steps',1,10000),('batch',2,512),('seed',0,2**63-101)):
         if type(value.get(key))is not int or not low<=value[key]<=high:raise ValueError('invalid '+key)
-    if value.get('preset') not in cpu.PRESETSor type(value.get('gradient_checkpointing'))is not bool:
+    if value.get('preset') not in cpu.PRESETS or type(value.get('gradient_checkpointing'))is not bool:
         raise ValueError('explicit admitted preset/checkpoint choice required')
     cpu._core_gate();shape=cpu._shape(value.get('response_shape'))
     recipe_overrides(**{k:value.get(k)for k in('lr','d_lr_mult','prior_lr_mult')})
