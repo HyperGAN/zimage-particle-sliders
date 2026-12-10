@@ -60,6 +60,15 @@ class PreparedRows:
         return self.fingerprints
 
 
+def _function(method):
+    """Core fingerprints an inference factory by its function's source file; a bound method has none."""
+
+    def call(*args, **kwargs):
+        return method(*args, **kwargs)
+
+    return call
+
+
 class PairedProfile:
     """One installed Z-Image backend for a core paired profile module and its attachment module."""
 
@@ -69,8 +78,8 @@ class PairedProfile:
         self.adapter_class, self.critic_class = adapter_class, critic_class
         self.backend = ResponseBackend(name, self.capabilities({}), self.prepare, self.validate,
                                        configure_capabilities=self.capabilities)
-        self.native_backend = InferenceBackend(name, self.capabilities({}), self.prepare_inference,
-                                               self.validate_inference, configure_capabilities=self.capabilities)
+        self.native_backend = InferenceBackend(name, self.capabilities({}), _function(self.prepare_inference),
+                                               _function(self.validate_inference), configure_capabilities=self.capabilities)
 
     def capabilities(self, options):
         return replace(cpu.capabilities(options), generator_arm="routed_particle_gan",
