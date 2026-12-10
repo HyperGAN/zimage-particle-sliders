@@ -57,7 +57,7 @@ def test_invalid_rates_refuse_before_native_gate(rates,monkeypatch):
 
 def test_product_cli_rejects_bank_before_native_paths(monkeypatch):
     def forbidden(*args,**kwargs):raise AssertionError('native paths must not be read')
-    monkeypatch.setattr(cli,'bundle_identity',forbidden)
+    monkeypatch.setattr(cli.backend,'bundle_identity',forbidden)
     with pytest.raises(SystemExit):
         cli.main(['train','--model-dir','missing','--rows','missing','--shape','1','4','4','4',
             '--checkpoint','missing','--export','missing','--prior-lr-mult','1'])
@@ -69,9 +69,10 @@ def test_cli_refuses_output_aliases_before_training(module, collision, tmp_path,
     from importlib import import_module
 
     entry = import_module("embedded_zimage_shared." + module)
-    monkeypatch.setattr(entry, "bundle_identity", lambda *a, **kw: pytest.fail("loaded model"))
+    native = cli.cuda_backend if module == "cuda_cli" else cli.backend
+    monkeypatch.setattr(native, "bundle_identity", lambda *a, **kw: pytest.fail("loaded model"))
     if module == "cuda_cli":
-        monkeypatch.setattr(entry, "configure_execution_profile", lambda: pytest.fail("configured CUDA"))
+        monkeypatch.setattr(cli, "configure_execution_profile", lambda: pytest.fail("configured CUDA"))
     original = tmp_path / "original"
     original.write_bytes(b"existing artifact")
     linked_dir = tmp_path / "linked"
@@ -106,9 +107,9 @@ def test_cli_response_preserves_raw_and_request(module, source, hard_link, tmp_p
     from importlib import import_module
 
     entry = import_module("embedded_zimage_shared." + module)
-    monkeypatch.setattr(entry.torch, "load", lambda *a, **kw: pytest.fail("read invalid request"))
+    monkeypatch.setattr(cli.torch, "load", lambda *a, **kw: pytest.fail("read invalid request"))
     if module == "cuda_cli":
-        monkeypatch.setattr(entry, "configure_execution_profile", lambda: pytest.fail("configured CUDA"))
+        monkeypatch.setattr(cli, "configure_execution_profile", lambda: pytest.fail("configured CUDA"))
     paths = {name: tmp_path / name for name in ("artifact", "request")}
     for name, path in paths.items():
         path.write_bytes(name.encode())

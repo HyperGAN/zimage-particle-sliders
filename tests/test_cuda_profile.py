@@ -219,7 +219,7 @@ def test_checkpoint_profile_preserves_scale_gradients_and_borrowed_cleanup(cpu_s
 
 
 def test_cuda_cli_keeps_raw_and_no_ema_defaults(monkeypatch,tmp_path):
-    from embedded_zimage_shared import cuda_cli as cli
+    from embedded_zimage_shared import cli, cuda_cli
     captured={}
     class Session:
         def __enter__(self):return self
@@ -229,10 +229,10 @@ def test_cuda_cli_keeps_raw_and_no_ema_defaults(monkeypatch,tmp_path):
         def export_inference(self,path,**kwargs):captured['export']=kwargs
     def opened(config,**kwargs):captured['config']=config;return Session()
     monkeypatch.setattr(cli,'configure_execution_profile',lambda:captured.update(configured=True))
-    monkeypatch.setattr(cli,'bundle_identity',lambda *args,**kwargs:{'fixture':'no native allocation'})
+    monkeypatch.setattr(cli.cuda_backend,'bundle_identity',lambda *args,**kwargs:{'fixture':'no native allocation'})
     monkeypatch.setattr(cli,'file_sha256',lambda *args:'a'*64)
     monkeypatch.setattr(cli,'open_response',opened)
-    cli.main(['train','--model-dir',str(tmp_path/'model'),'--rows',str(tmp_path/'rows'),
+    cuda_cli.main(['train','--model-dir',str(tmp_path/'model'),'--rows',str(tmp_path/'rows'),
         '--shape','1','4','4','4','--checkpoint',str(tmp_path/'checkpoint'),'--export',str(tmp_path/'raw'),
         '--lr','0.0001','--d-lr-mult','2'])
     assert captured['config'].options['ema_decay'] is None
@@ -243,10 +243,10 @@ def test_cuda_cli_keeps_raw_and_no_ema_defaults(monkeypatch,tmp_path):
 
 
 def test_cuda_cli_refuses_implicit_ema_before_profile_or_paths(monkeypatch):
-    from embedded_zimage_shared import cuda_cli as cli
+    from embedded_zimage_shared import cli, cuda_cli
     monkeypatch.setattr(cli,'configure_execution_profile',lambda:pytest.fail('configured invalid EMA request'))
     with pytest.raises(SystemExit):
-        cli.main(['train','--model-dir','missing','--rows','missing','--shape','1','4','4','4',
+        cuda_cli.main(['train','--model-dir','missing','--rows','missing','--shape','1','4','4','4',
             '--checkpoint','missing','--export','missing','--selection','ema'])
 
 
