@@ -173,7 +173,7 @@ def test_cli_ema_selection_rejects_before_loading(monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError('invalid EMA selection must reject before native loading')
 
-    monkeypatch.setattr(cli, 'bundle_identity', forbidden)
+    monkeypatch.setattr(cli.backend, 'bundle_identity', forbidden)
     with pytest.raises(SystemExit) as error:
         cli.main(['train', '--model-dir', 'missing-model', '--rows', 'missing-rows',
                   '--shape', '1', '4', '4', '4', '--selection', 'ema',
