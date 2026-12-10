@@ -11,7 +11,7 @@ readme = "README.md"
 dependencies = [
   "particlegan==0.17.0",
   "filelock>=3",
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@123a1c9f7d37f85d3098b4735a225f8c3a0e6a26#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@81cd83fc80f8518b1f8a2ea3ee9d93ac8005af28#subdirectory=packages/particle-sliders-core",
   "hndl==0.10.0",
   "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7",
   "diffusers==0.42.1",
@@ -27,6 +27,7 @@ embedded-zimage-shared = "embedded_zimage_shared.cli:main"
 embedded-zimage-cuda = "embedded_zimage_shared.cuda_cli:main"
 
 [project.entry-points."particle_sliders.response_backends"]
+embedded-zimage-joint2 = "embedded_zimage_shared.joint2:BACKEND"
 embedded-zimage-anima-v2 = "embedded_zimage_shared.anima_v2:BACKEND"
 embedded-zimage-shared = "embedded_zimage_shared.backend:BACKEND"
 embedded-zimage-cuda-fp32 = "embedded_zimage_shared.cuda_backend:BACKEND"
@@ -35,6 +36,7 @@ embedded-zimage-cuda-fp32 = "embedded_zimage_shared.cuda_backend:BACKEND"
 zimage-fixture = "embedded_zimage_shared.training_profile:fixture_profile"
 
 [project.entry-points."particle_sliders.inference_backends"]
+embedded-zimage-joint2 = "embedded_zimage_shared.joint2:NATIVE_BACKEND"
 embedded-zimage-anima-v2 = "embedded_zimage_shared.anima_v2:NATIVE_BACKEND"
 embedded-zimage-shared = "embedded_zimage_shared.backend:INFERENCE_BACKEND"
 embedded-zimage-cuda-fp32 = "embedded_zimage_shared.cuda_backend:INFERENCE_BACKEND"
