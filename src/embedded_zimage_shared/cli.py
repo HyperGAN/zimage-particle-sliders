@@ -50,12 +50,13 @@ def main(argv=None, *, cuda=False):
     if args.command == 'train':
         try:
             from .paired import cli_formulation
+            # Refuse aliased outputs before any input (including --resume) is read.
+            validate_training_paths(rows=args.rows, resume=args.resume,
+                                    checkpoint=args.checkpoint, export=args.export)
             selected = cli_formulation(args, native.NAME)
             fresh_profile = selected != native.NAME
             rates = ({key: getattr(args, key) for key in ('lr', 'd_lr_mult', 'prior_lr_mult') if getattr(args, key) is not None}
                      if fresh_profile else recipe_overrides(lr=args.lr, d_lr_mult=args.d_lr_mult, prior_lr_mult=args.prior_lr_mult))
-            validate_training_paths(rows=args.rows, resume=args.resume,
-                                    checkpoint=args.checkpoint, export=args.export)
         except ValueError as exc:
             parser.error(str(exc))
         if cuda:

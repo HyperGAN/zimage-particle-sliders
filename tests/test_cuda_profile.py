@@ -231,7 +231,10 @@ def test_cuda_cli_keeps_raw_and_no_ema_defaults(monkeypatch,tmp_path):
     monkeypatch.setattr(cli,'configure_execution_profile',lambda:captured.update(configured=True))
     monkeypatch.setattr(cli.cuda_backend,'bundle_identity',lambda *args,**kwargs:{'fixture':'no native allocation'})
     monkeypatch.setattr(cli,'file_sha256',lambda *args:'a'*64)
-    monkeypatch.setattr(cli,'open_response',opened)
+    # A fresh CUDA CLI run opens the joint2 winner through its paired-form training entry.
+    from embedded_zimage_shared import joint2
+    monkeypatch.setattr(cli,'open_response',lambda *a,**kw:pytest.fail('fresh run opened the historical backend'))
+    monkeypatch.setattr(joint2,'open_training',opened)
     cuda_cli.main(['train','--model-dir',str(tmp_path/'model'),'--rows',str(tmp_path/'rows'),
         '--shape','1','4','4','4','--checkpoint',str(tmp_path/'checkpoint'),'--export',str(tmp_path/'raw'),
         '--lr','0.0001','--d-lr-mult','2'])
