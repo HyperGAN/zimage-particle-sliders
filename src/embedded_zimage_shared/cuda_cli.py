@@ -30,7 +30,7 @@ def main(argv=None):
     train.add_argument('--d-lr-mult', type=float, help='explicit critic/base multiplier')
     train.add_argument('--prior-lr-mult', type=float, help='paired-form particle-bank learning-rate multiplier')
     train.add_argument('--gradient-checkpointing',action='store_true',help='explicit new checkpoint execution cohort')
-    train.add_argument('--formulation', choices=['anima-2b-v2', 'historical'], help=argparse.SUPPRESS)
+    train.add_argument('--formulation', choices=['particle-joint2-r16-v1', 'anima-2b-v2', 'historical'], help=argparse.SUPPRESS)
     train.add_argument('--resume')
     train.add_argument('--checkpoint', required=True)
     train.add_argument('--export', required=True)
@@ -44,8 +44,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == 'train':
         try:
-            from .anima_v2 import NAME as V2_NAME, cli_formulation, open_training
-            fresh_profile = cli_formulation(args, NAME)
+            from .paired import cli_formulation
+            selected = cli_formulation(args, NAME)
+            fresh_profile = selected != NAME
             rates = ({key: getattr(args, key) for key in ('lr', 'd_lr_mult', 'prior_lr_mult') if getattr(args, key) is not None}
                      if fresh_profile else recipe_overrides(lr=args.lr, d_lr_mult=args.d_lr_mult, prior_lr_mult=args.prior_lr_mult))
             validate_training_paths(rows=args.rows, resume=args.resume,
@@ -54,12 +55,14 @@ def main(argv=None):
             parser.error(str(exc))
         configure_execution_profile()
         execution=dict(runtime_profile=CUDA_PROFILE,device='cuda:0',base_precision='float32',gradient_checkpointing=args.gradient_checkpointing)
-        config = SessionConfig(V2_NAME if fresh_profile else NAME, COHORT + "-anima-v2" if fresh_profile else COHORT, model_dir=str(Path(args.model_dir).resolve()),
+        from . import anima_v2, joint2
+        paired = {joint2.NAME: (joint2, "-joint2"), anima_v2.NAME: (anima_v2, "-anima-v2")}.get(selected)
+        config = SessionConfig(selected, COHORT + paired[1] if paired else COHORT, model_dir=str(Path(args.model_dir).resolve()),
             model_identity=bundle_identity(args.model_dir,options=execution), rows=str(Path(args.rows).resolve()),
             rows_sha256=file_sha256(args.rows),
             response_shape=args.shape, steps=args.steps, batch=args.batch, seed=args.seed,
             preset=args.preset, ema_decay=None, **execution, **rates)
-        opener = open_training if fresh_profile else open_response
+        opener = paired[0].open_training if paired else open_response
         with opener(config, resume=args.resume) as session:
             metrics = train_and_export(session, args)
             print(json.dumps(dict(cohort=config.cohort, metrics=metrics, checkpoint=args.checkpoint, export=args.export)))
