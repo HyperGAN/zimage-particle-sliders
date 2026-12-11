@@ -161,8 +161,11 @@ def test_cli_default_uses_raw_weights_without_host_ema(staged, tmp_path):
     full = torch.load(checkpoint, weights_only=True)
     assert full['payload']['game']['config']['recipe']['optimizer_family'] == 'unified_v17_equil'
     saved = full['manifest']['config']
+    # A fresh CLI run trains the joint2 winner; its FULL resumes through the paired-form entry.
+    from embedded_zimage_shared import joint2
+    assert saved['backend'] == joint2.NAME
     config = SessionConfig(saved['backend'], saved['cohort'], **saved['options'])
-    with open_response(config, resume=checkpoint) as session:
+    with joint2.open_training(config, resume=checkpoint) as session:
         assert session.ema.decay is None and session.ema.values is None
         equal(packet['network'], session.game.network.state_dict())
 
@@ -623,9 +626,17 @@ def test_direct_inference_factory_preserves_rng_on_success_and_initialization_fa
 
 
 def test_installed_entrypoints_and_cli_are_umbrella_independent(tmp_path):
-    from importlib.metadata import entry_points
+    from importlib.metadata import distribution, entry_points
+    from urllib.parse import unquote, urlparse
     import embedded_zimage_shared
-    assert 'site-packages' in Path(embedded_zimage_shared.__file__).parts
+    module = Path(embedded_zimage_shared.__file__).resolve()
+    origin = json.loads(distribution('embedded-zimage-shared-preview').read_text('direct_url.json') or '{}')
+    if origin.get('dir_info', {}).get('editable'):
+        # An editable install (as CI does) must import this project's own src tree.
+        project = Path(unquote(urlparse(origin['url']).path)).resolve()
+        assert module.is_relative_to(project / 'src')
+    else:
+        assert 'site-packages' in module.parts
     assert not any(name=='conceptmod' or name.startswith('conceptmod.') for name in sys.modules)
     for group,expected in [('particle_sliders.response_backends',product.BACKEND),
                            ('particle_sliders.inference_backends',product.INFERENCE_BACKEND)]:
