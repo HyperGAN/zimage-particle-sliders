@@ -31,9 +31,9 @@ from .learning_rates import recipe_overrides
 NAME = 'embedded-zimage-shared'
 COHORT = 'embedded-zimage-adapter-gan-engine-hg-hndl010-v6'
 PROTOCOL = 'embedded-zimage-native-4d-raw-velocity-v2'
-CORE_COMMIT = 'd19d573645001a4bdffebe933d79911319965d21'
+CORE_COMMIT = 'e61aea24da8bbc427b04c779f0d628afd45303ed'
 CORE_HASHES = {
-    'engine.py': '83d92c417028d0eeaf9a5e4d648861429c97e174cdae1208da03ab054d91eac3',
+    'engine.py': '35f04aba98aca9bfa2a4fdf2f66b40f778d4b2223cb55b1db6681b58a9320458',
     'lifecycle.py': 'c1b77a96733e57b40ab9be085bcd043520193b848034075361a95339f5d00fbd',
     'inference.py': '60ba1364f67a69e2a2b055cc4d27678e2f2159d98f45bf95090d3bcdce923ed6',
 }
@@ -190,8 +190,8 @@ def source_closure(root):
 def _core_gate():
     import particle_sliders
     root = Path(particle_sliders.__file__).parent
-    if version('particle-sliders-core') != '0.17.0' or version('diffusers') != '0.42.1':
-        raise ValueError('isolated core0.17/diffusers0.42.1 preview required')
+    if version('particle-sliders-core') != '0.18.0' or version('diffusers') != '0.42.1':
+        raise ValueError('isolated core0.18/diffusers0.42.1 preview required')
     profile = json.loads(Path(__file__).with_name('source_profile.json').read_text())
     dependency = distribution('particle-sliders-core')
     origin = json.loads(dependency.read_text('direct_url.json') or '{}')
@@ -217,8 +217,8 @@ def _core_gate():
         raise ValueError('product HNDL graph source differs from the declared cohort')
     from particle_sliders.engine import PG_SOURCE_PROFILE, PG_VERSION
     from particle_sliders.engine import _released_sources
-    if (PG_VERSION, PG_SOURCE_PROFILE) != ('0.17.0', 'release-0.17.0'):
-        raise ValueError('official ParticleGAN 0.17.0 profile required')
+    if (PG_VERSION, PG_SOURCE_PROFILE) != ('0.18.0', 'release-0.18.0'):
+        raise ValueError('official ParticleGAN 0.18.0 profile required')
     _released_sources(profile=PG_SOURCE_PROFILE)
     verified_builder()
 
@@ -233,11 +233,11 @@ def _shape(value):
 
 def capabilities(options):
     return ResponseCapabilities('adapter_gan', 'image', 'raw_flow_velocity', 'continuous_field',
-        _shape(options.get('response_shape', [1,4,4,4])), '0.17.0', 'release-0.17.0',
+        _shape(options.get('response_shape', [1,4,4,4])), '0.18.0', 'release-0.18.0',
         base_precisions=('float32',), qualification='tiny native API CPU fixtures only; pretrained/GPU unqualified')
 
 
-STOCK_PRESET = 'unified_v17'
+STOCK_PRESET = 'unified_v20'
 PRESETS = (STOCK_PRESET, 'bispf', 'bispf_optimized')
 
 

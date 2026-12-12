@@ -3,7 +3,7 @@
 
 ## Fresh training
 
-New Z-Image Turbo runs use `particle-joint2-r16-v1`, the current leaderboard winner, with Particle Sliders Core 0.17.0, stock ParticleGAN 0.17.0, `unified_v17`, sigma 0.15 and RAW weights (backend `embedded-zimage-joint2`). Each native projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each position's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` runs (`embedded-zimage-anima-v2`: cycle28 rank-16, width-96 branches and the paired-form critic) keep RAW inference. A FULL binds the source of every module its backend, network and critic reach, so an archived FULL resumes with the product revision that wrote it.
+New Z-Image Turbo runs use `particle-joint2-r16-v1`, the current leaderboard winner, with Particle Sliders Core 0.18.0, stock ParticleGAN 0.18.0, `unified_v20`, sigma 0.15 and RAW weights (backend `embedded-zimage-joint2`). Each native projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each position's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` runs (`embedded-zimage-anima-v2`: cycle28 rank-16, width-96 branches and the paired-form critic) keep RAW inference. A FULL binds the source of every module its backend, network and critic reach, so an archived FULL resumes with the product revision that wrote it.
 
 The critic scores each position of the native BCHW velocity. Q/K/V/O branches cover the native main and refiner Attention modules, including different Q and K/V widths. The CPU and CUDA commands retain their separate execution and teacher-row identity checks.
 
@@ -113,7 +113,7 @@ inference without training rows, critics or optimizers.
 ## Artifact and review boundaries
 
 New training uses RAW weights for training, evaluation, export and inference.
-Both CLIs use the stock Unified v17 recipe by default and set `ema_decay=None`.
+Both CLIs use the stock Unified v20 recipe by default and set `ema_decay=None`.
 Pass an admitted `--preset` to select an explicit comparison recipe for a new cohort.
 
 Version 0.1.2/cohort v3 remains bound to core `7a8a321d04323d49319d0b08e6093a0ddce36b27`

@@ -23,8 +23,8 @@ def configuration(value):
     if set(value)-allowed or value.get('runtime')not in('cpu-native-fp32','cuda-native-fp32'):
         raise ValueError('explicit original CPU or CUDA lane; old entrypoints/configs are not migrated')
     if (value.get('ema_decay','missing')is not None or value.get('base_precision')!='float32'
-            or tuple(value.get(k)for k in('pg_version','pg_source_profile','penalty_input_domain'))!=('0.17.0','release-0.17.0','auto')):
-        raise ValueError('explicit RAW/no-EMA/native-FP32 ParticleGAN 0.17.0 profile required')
+            or tuple(value.get(k)for k in('pg_version','pg_source_profile','penalty_input_domain'))!=('0.18.0','release-0.18.0','auto')):
+        raise ValueError('explicit RAW/no-EMA/native-FP32 ParticleGAN 0.18.0 profile required')
     for key,low,high in(('steps',1,10000),('batch',2,512),('seed',0,2**63-101)):
         if type(value.get(key))is not int or not low<=value[key]<=high:raise ValueError('invalid '+key)
     if value.get('preset') not in cpu.PRESETS or type(value.get('gradient_checkpointing'))is not bool:
