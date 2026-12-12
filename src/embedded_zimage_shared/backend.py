@@ -31,7 +31,7 @@ from .learning_rates import recipe_overrides
 NAME = 'embedded-zimage-shared'
 COHORT = 'embedded-zimage-adapter-gan-engine-hg-hndl010-v6'
 PROTOCOL = 'embedded-zimage-native-4d-raw-velocity-v2'
-CORE_COMMIT = 'e61aea24da8bbc427b04c779f0d628afd45303ed'
+CORE_COMMIT = '9700a8efb031fb0f52380578ab9a4ec8e9c1393a'
 CORE_HASHES = {
     'engine.py': '35f04aba98aca9bfa2a4fdf2f66b40f778d4b2223cb55b1db6681b58a9320458',
     'lifecycle.py': 'c1b77a96733e57b40ab9be085bcd043520193b848034075361a95339f5d00fbd',
