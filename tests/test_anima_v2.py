@@ -53,7 +53,7 @@ def test_paired_native_train_resume_raw(staged, product):
         expected_off = resumed.evaluate(0, strength=0)
         expected_on = resumed.evaluate(0, strength=1)
         native_row = resumed.game.rows[0].row
-    assert full["payload"]["game"]["config"]["pg_version"] == "0.17.0"
+    assert full["payload"]["game"]["config"]["pg_version"] == "0.18.0"
     assert not torch.equal(expected_off, expected_on)
     assert raw["specification"]["configuration"]["architecture"]["rank"] == 16
     assert raw["specification"]["configuration"]["architecture"]["formulation"] == product.PROFILE
@@ -72,10 +72,10 @@ def test_installed_paired_backend_loads_current_full_and_raw(staged, product):
     open_training = product.open_training
     config = SessionConfig(product.NAME, "zimage-load", **dict(original.options, preset=backend.STOCK_PRESET))
     installed = response_backend(product.NAME)
-    assert installed.capabilities.pg_version == "0.17.0"
+    assert installed.capabilities.pg_version == "0.18.0"
     with open_training(config) as session:
-        assert session.game.signature["pg_version"] == "0.17.0"
-        assert session.game.recipe.effective_critic_formulation == "unified_v17"
+        assert session.game.signature["pg_version"] == "0.18.0"
+        assert session.game.recipe.effective_critic_formulation == "unified_v20"
         full = session.checkpoint()
         raw = session.export_inference()
         row = session.game.rows[0].row
