@@ -335,3 +335,12 @@ particle-slider-merge --model z-image-turbo-pg094 --slider first.pt 0.7 --slider
 The archived CUDA consumer keeps the source model's recorded physical device,
 local FP32 checkpoint and execution settings. It supports native velocity
 responses on the original conditioning representation.
+
+## Local 256 px FP32 measurements
+
+The [local training and replay check](docs/local-image-boxes.md) used a
+single RTX A6000 with a one-CPU quota, a 3 GiB host cgroup and a 26 GiB
+PyTorch cap. Both training and sampling with the saved adapter reserved
+up to 25,048 MiB. The opt-in CUDA staging and verified frozen-row commands
+are documented alongside the results. Keep the separate planning limits
+for larger resolutions.

@@ -1,0 +1,473 @@
+{
+  "schema": "particle-slider-local-image-v1",
+  "model": "z-image-turbo",
+  "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+  "precision": "float32",
+  "software": {
+    "torch": "2.14.1+cu130",
+    "particlegan": "0.18.0",
+    "particle-sliders-core": "0.18.0",
+    "diffusers": "0.42.1",
+    "transformers": "5.17.0",
+    "accelerate": "1.16.0",
+    "torchvision": "0.29.1+cu130"
+  },
+  "trials": [
+    {
+      "run": "zi-gpu-01",
+      "panel": "10a4cc81d9284f0f9b8f4767caddcb332bb9bea9e963bb61dd2a0ea0292eacd6",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "resident",
+      "limits": {
+        "cpu_quota": 2.0,
+        "scope_limit_gib": 8.0,
+        "torch_cap_mib": 32768.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 8192.0,
+        "fit_reserved_mib": 25048.0,
+        "replay_reserved_mib": 25048.0,
+        "gpu_sampled_mib": 25400.0,
+        "sample_coverage": "whole worker"
+      },
+      "times": {
+        "ready_s": 99.45,
+        "first_s": 230.628,
+        "prep_s": 223.208,
+        "fit_and_export_s": 130.221,
+        "reopen_s": 3.256,
+        "replay_s": 31.184,
+        "control_s": 9.189,
+        "active_s": 9.391,
+        "active_worker_s": 384.613
+      },
+      "raw_sha256": "bc4fd7f10b328b1d6d4262d031b77e37cf30a1a2c5c05b331493d26caf17cc65",
+      "held": [
+        {
+          "seed": 8121,
+          "unloaded_sha256": "40da31cde80b812f8d64935b2d7ef5468cf744c514e79d1f4dde3ad2d84a5b25",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "40da31cde80b812f8d64935b2d7ef5468cf744c514e79d1f4dde3ad2d84a5b25",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.000000238418579,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3490196466445923,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "41d3e44e93e3801a1ac193c39efe389cd64a2b0e63732e890690177ba90f34a8",
+            "relative_drop_pct": 21.074384689331055,
+            "image_cosine": 0.994606077671051,
+            "mono_clip_change": 0.0018383264541625977,
+            "subject_clip": 0.359764039516449,
+            "subject_delta": 0.01074439287185669,
+            "luma_pearson": 0.9702640651913563,
+            "rmse": 0.0631522461771965
+          }
+        },
+        {
+          "seed": 8122,
+          "unloaded_sha256": "909f5e2e26d7a092b4adc371223d28f202eca0986f3c0123089db867a46f4602",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "909f5e2e26d7a092b4adc371223d28f202eca0986f3c0123089db867a46f4602",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 0.9999998807907104,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.35185515880584717,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "f66a16978112463b1b62c9971404923f04e7e7bdfcc85384f0c64344fa50883f",
+            "relative_drop_pct": 21.161157608032227,
+            "image_cosine": 0.9738080501556396,
+            "mono_clip_change": 0.006324678659439087,
+            "subject_clip": 0.3622385263442993,
+            "subject_delta": 0.010383367538452148,
+            "luma_pearson": 0.7643100600179628,
+            "rmse": 0.19321927428245544
+          }
+        },
+        {
+          "seed": 8123,
+          "unloaded_sha256": "9421595d5f594c04c199f41fabee97f4c9e3ddc82bb8775d90eb57015dacc8a9",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "9421595d5f594c04c199f41fabee97f4c9e3ddc82bb8775d90eb57015dacc8a9",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.33236944675445557,
+            "subject_delta": 0.0,
+            "luma_pearson": 0.9999999999999998,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "7669c71e8fc0a774ae1a12cf31ba874e4f40971779175e6052d7413618d2fca4",
+            "relative_drop_pct": 4.935127258300781,
+            "image_cosine": 0.9978013038635254,
+            "mono_clip_change": 0.0015437602996826172,
+            "subject_clip": 0.33277952671051025,
+            "subject_delta": 0.0004100799560546875,
+            "luma_pearson": 0.9699730985694764,
+            "rmse": 0.07791443914175034
+          }
+        }
+      ]
+    },
+    {
+      "run": "zi-gpu-02",
+      "panel": "10a4cc81d9284f0f9b8f4767caddcb332bb9bea9e963bb61dd2a0ea0292eacd6",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "resident",
+      "limits": {
+        "cpu_quota": 1.0,
+        "scope_limit_gib": 3.0,
+        "torch_cap_mib": 26624.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 3072.0,
+        "fit_reserved_mib": 25038.0,
+        "replay_reserved_mib": 25038.0,
+        "gpu_sampled_mib": 25390.0,
+        "sample_coverage": "whole worker"
+      },
+      "times": {
+        "ready_s": 68.707,
+        "first_s": 226.184,
+        "prep_s": 218.395,
+        "fit_and_export_s": 136.715,
+        "reopen_s": 3.815,
+        "replay_s": 31.858,
+        "control_s": 9.301,
+        "active_s": 9.395,
+        "active_worker_s": 386.968
+      },
+      "raw_sha256": "bc4fd7f10b328b1d6d4262d031b77e37cf30a1a2c5c05b331493d26caf17cc65",
+      "held": [
+        {
+          "seed": 8121,
+          "unloaded_sha256": "40da31cde80b812f8d64935b2d7ef5468cf744c514e79d1f4dde3ad2d84a5b25",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "40da31cde80b812f8d64935b2d7ef5468cf744c514e79d1f4dde3ad2d84a5b25",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.000000238418579,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3490196466445923,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "41d3e44e93e3801a1ac193c39efe389cd64a2b0e63732e890690177ba90f34a8",
+            "relative_drop_pct": 21.074384689331055,
+            "image_cosine": 0.994606077671051,
+            "mono_clip_change": 0.0018383264541625977,
+            "subject_clip": 0.359764039516449,
+            "subject_delta": 0.01074439287185669,
+            "luma_pearson": 0.9702640651913563,
+            "rmse": 0.0631522461771965
+          }
+        },
+        {
+          "seed": 8122,
+          "unloaded_sha256": "909f5e2e26d7a092b4adc371223d28f202eca0986f3c0123089db867a46f4602",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "909f5e2e26d7a092b4adc371223d28f202eca0986f3c0123089db867a46f4602",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 0.9999998807907104,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.35185515880584717,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "f66a16978112463b1b62c9971404923f04e7e7bdfcc85384f0c64344fa50883f",
+            "relative_drop_pct": 21.161157608032227,
+            "image_cosine": 0.9738080501556396,
+            "mono_clip_change": 0.006324678659439087,
+            "subject_clip": 0.3622385263442993,
+            "subject_delta": 0.010383367538452148,
+            "luma_pearson": 0.7643100600179628,
+            "rmse": 0.19321927428245544
+          }
+        },
+        {
+          "seed": 8123,
+          "unloaded_sha256": "9421595d5f594c04c199f41fabee97f4c9e3ddc82bb8775d90eb57015dacc8a9",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "9421595d5f594c04c199f41fabee97f4c9e3ddc82bb8775d90eb57015dacc8a9",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.33236944675445557,
+            "subject_delta": 0.0,
+            "luma_pearson": 0.9999999999999998,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "7669c71e8fc0a774ae1a12cf31ba874e4f40971779175e6052d7413618d2fca4",
+            "relative_drop_pct": 4.935127258300781,
+            "image_cosine": 0.9978013038635254,
+            "mono_clip_change": 0.0015437602996826172,
+            "subject_clip": 0.33277952671051025,
+            "subject_delta": 0.0004100799560546875,
+            "luma_pearson": 0.9699730985694764,
+            "rmse": 0.07791443914175034
+          }
+        }
+      ],
+      "frozen_rows": {
+        "origin": "zi-gpu-01",
+        "sha256": "8fe889c9e69a21c7acce927bba6b588658ce4b9ff21f94f2f0a070448ea28862"
+      }
+    },
+    {
+      "run": "zi-gpu-03",
+      "panel": "10a4cc81d9284f0f9b8f4767caddcb332bb9bea9e963bb61dd2a0ea0292eacd6",
+      "formulation": "particle-joint2-r16-v1",
+      "updates": 24,
+      "mode": "resident",
+      "limits": {
+        "cpu_quota": 1.0,
+        "scope_limit_gib": 3.0,
+        "torch_cap_mib": 26624.0,
+        "swap_bytes": 0,
+        "physical_device": "NVIDIA RTX A6000"
+      },
+      "peaks": {
+        "scope_peak_mib": 3072.0,
+        "fit_reserved_mib": 25048.0,
+        "replay_reserved_mib": 25048.0,
+        "gpu_sampled_mib": 25400.0,
+        "sample_coverage": "whole worker"
+      },
+      "times": {
+        "ready_s": 151.56,
+        "first_s": 321.276,
+        "prep_s": 313.84,
+        "fit_and_export_s": 143.136,
+        "reopen_s": 3.966,
+        "replay_s": 31.991,
+        "control_s": 9.305,
+        "active_s": 9.332,
+        "active_worker_s": 488.967
+      },
+      "raw_sha256": "a91654effd28cdf32e711c1a38a2bd4762941e94cb50bd630078547f878ddf9d",
+      "held": [
+        {
+          "seed": 8121,
+          "unloaded_sha256": "40da31cde80b812f8d64935b2d7ef5468cf744c514e79d1f4dde3ad2d84a5b25",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "40da31cde80b812f8d64935b2d7ef5468cf744c514e79d1f4dde3ad2d84a5b25",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.000000238418579,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.3490196466445923,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "41d3e44e93e3801a1ac193c39efe389cd64a2b0e63732e890690177ba90f34a8",
+            "relative_drop_pct": 21.074384689331055,
+            "image_cosine": 0.994606077671051,
+            "mono_clip_change": 0.0018383264541625977,
+            "subject_clip": 0.359764039516449,
+            "subject_delta": 0.01074439287185669,
+            "luma_pearson": 0.9702640651913563,
+            "rmse": 0.0631522461771965
+          }
+        },
+        {
+          "seed": 8122,
+          "unloaded_sha256": "909f5e2e26d7a092b4adc371223d28f202eca0986f3c0123089db867a46f4602",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "909f5e2e26d7a092b4adc371223d28f202eca0986f3c0123089db867a46f4602",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 0.9999998807907104,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.35185515880584717,
+            "subject_delta": 0.0,
+            "luma_pearson": 1.0,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "f66a16978112463b1b62c9971404923f04e7e7bdfcc85384f0c64344fa50883f",
+            "relative_drop_pct": 21.161157608032227,
+            "image_cosine": 0.9738080501556396,
+            "mono_clip_change": 0.006324678659439087,
+            "subject_clip": 0.3622385263442993,
+            "subject_delta": 0.010383367538452148,
+            "luma_pearson": 0.7643100600179628,
+            "rmse": 0.19321927428245544
+          }
+        },
+        {
+          "seed": 8123,
+          "unloaded_sha256": "9421595d5f594c04c199f41fabee97f4c9e3ddc82bb8775d90eb57015dacc8a9",
+          "control": {
+            "strength": 0.0,
+            "pixels_sha256": "9421595d5f594c04c199f41fabee97f4c9e3ddc82bb8775d90eb57015dacc8a9",
+            "relative_drop_pct": 0.0,
+            "image_cosine": 1.0,
+            "mono_clip_change": 0.0,
+            "subject_clip": 0.33236944675445557,
+            "subject_delta": 0.0,
+            "luma_pearson": 0.9999999999999998,
+            "rmse": 0.0
+          },
+          "active": {
+            "strength": 1.0,
+            "pixels_sha256": "7669c71e8fc0a774ae1a12cf31ba874e4f40971779175e6052d7413618d2fca4",
+            "relative_drop_pct": 4.935127258300781,
+            "image_cosine": 0.9978013038635254,
+            "mono_clip_change": 0.0015437602996826172,
+            "subject_clip": 0.33277952671051025,
+            "subject_delta": 0.0004100799560546875,
+            "luma_pearson": 0.9699730985694764,
+            "rmse": 0.07791443914175034
+          }
+        }
+      ]
+    }
+  ],
+  "panels": {
+    "10a4cc81d9284f0f9b8f4767caddcb332bb9bea9e963bb61dd2a0ea0292eacd6": {
+      "held": [
+        [
+          "a photograph of a scarlet macaw in a tree",
+          8121
+        ],
+        [
+          "a photograph of a yellow vintage car on a cobblestone street",
+          8122
+        ],
+        [
+          "a photograph of a blue ceramic bowl full of strawberries",
+          8123
+        ]
+      ],
+      "training": [
+        {
+          "neutral": "a photograph of a ceramic teapot and a vase by a window",
+          "positive": "a monochrome black and white photograph of a ceramic teapot and a vase by a window, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a red sailboat near a seaside town",
+          "positive": "a monochrome black and white photograph of a red sailboat near a seaside town, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a bowl of fruit on a wooden table",
+          "positive": "a monochrome black and white photograph of a bowl of fruit on a wooden table, grayscale, no color"
+        },
+        {
+          "neutral": "a photograph of a yellow taxi in a city street",
+          "positive": "a monochrome black and white photograph of a yellow taxi in a city street, grayscale, no color"
+        }
+      ],
+      "training_seed": 11,
+      "size": 256,
+      "trajectory_steps": 6,
+      "records_per_pair": 3,
+      "sampling_steps": 9,
+      "clip_sha256": "99d28a652e6ec46629ab7047a0ac82c69b1fe11e0ce672c43af65d3a9a3fc05d",
+      "guidance_scale": 0
+    }
+  },
+  "parity": {
+    "rows_max_delta": {
+      "neutral": 0.0,
+      "positive": 0.0,
+      "negative": 0.0,
+      "latent": 0.0,
+      "timestep": 0.0
+    },
+    "comparisons": [
+      {
+        "pair": [
+          "zi-gpu-01",
+          "zi-gpu-02"
+        ],
+        "same_packet": true,
+        "same_file": true,
+        "max_tensor_delta": 0.0,
+        "same_pixels": {
+          "control": 3,
+          "active": 3
+        }
+      },
+      {
+        "pair": [
+          "zi-gpu-02",
+          "zi-gpu-03"
+        ],
+        "same_packet": false,
+        "same_file": false,
+        "max_tensor_delta": 0.0,
+        "same_pixels": {
+          "control": 3,
+          "active": 3
+        }
+      }
+    ],
+    "files_compared": [
+      "zi-gpu-01",
+      "zi-gpu-02",
+      "zi-gpu-03"
+    ],
+    "changed_packet_fields": [
+      "origin.training_manifest_sha256",
+      "sha256"
+    ]
+  },
+  "staged": {
+    "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+    "source": {
+      "transformer/diffusion_pytorch_model-00001-of-00003.safetensors": "95facd593e2549e8252acb571c653d57f7ddb7f1060d4e81712f152555a88804",
+      "transformer/diffusion_pytorch_model-00002-of-00003.safetensors": "a4bbe43ee184a1fb5af4b412d27555f532893bdc3165b1149e304ed82b5d7015",
+      "transformer/diffusion_pytorch_model-00003-of-00003.safetensors": "aba4e37a590e63210878160a718d916d80398f4e1f78ab6c9b2b2a00d92769fa",
+      "text_encoder/model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+      "text_encoder/model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+      "text_encoder/model-00003-of-00003.safetensors": "7ca841ee75b9c61267c0c6148fd8d096d3d21b6d3e161256a9b878154f91fc52",
+      "vae/diffusion_pytorch_model.safetensors": "f5b59a26851551b67ae1fe58d32e76486e1e812def4696a4bea97f16604d40a3"
+    },
+    "packed_sha256": "1d89742d5530806ac8be2c7bc159abbe0efcdcfa03156035c009887aa066f837",
+    "state_sha256": "71abead0faa2ad2dab086598317d9e0101e7e174b6447cfa0dd80ab1d6881950",
+    "model_files": {
+      "config.json": "06d49d1ae533f825c4704cc616fc8bc7826e9d449dde292cc7a95163c69af24a",
+      "diffusion_pytorch_model.safetensors": "1d89742d5530806ac8be2c7bc159abbe0efcdcfa03156035c009887aa066f837"
+    },
+    "bytes": 24619691544,
+    "steps": "verified original weights, concatenate FP32 payloads unchanged, verify native identity",
+    "stage_s": 249.45,
+    "transfer_s": 76.001
+  },
+  "runtime": "native-cuda-fp32-math-v1",
+  "encoder_precision": "bfloat16"
+}
