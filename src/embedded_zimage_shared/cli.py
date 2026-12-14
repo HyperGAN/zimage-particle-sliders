@@ -24,6 +24,7 @@ def main(argv=None, *, cuda=False):
     train = commands.add_parser('train')
     train.add_argument('--model-dir', required=True)
     train.add_argument('--rows', required=True)
+    train.add_argument('--rows-sha256', help='Reuse a paired cohort identity pinned at preparation. The base is reverified.')
     train.add_argument('--shape', nargs=4, type=int, required=True, metavar=('B','C','H','W'))
     train.add_argument('--steps', type=int, default=4)
     train.add_argument('--stop-after', type=int)
@@ -34,6 +35,8 @@ def main(argv=None, *, cuda=False):
     train.add_argument('--d-lr-mult', type=float, help='explicit critic/base multiplier')
     train.add_argument('--prior-lr-mult', type=float, help='paired-form particle-bank learning-rate multiplier')
     if cuda:
+        train.add_argument('--stage-on-device', action='store_true',
+                           help='Stage single-file FP32 weights directly on the admitted GPU for paired training')
         train.add_argument('--gradient-checkpointing',action='store_true',help='explicit new checkpoint execution cohort')
     train.add_argument('--formulation', choices=[*PROFILES, 'historical'], help=argparse.SUPPRESS)
     train.add_argument('--resume')
@@ -62,19 +65,34 @@ def main(argv=None, *, cuda=False):
         if cuda:
             configure_execution_profile()
             execution=dict(runtime_profile=CUDA_PROFILE,device='cuda:0',base_precision='float32',gradient_checkpointing=args.gradient_checkpointing)
-            identity = native.bundle_identity(args.model_dir, options=execution)
         else:
             execution = dict(base_precision='float32')
-            identity = native.bundle_identity(args.model_dir)
+        if (args.rows_sha256 is not None or (cuda and args.stage_on_device)) and not fresh_profile:
+            parser.error('Frozen cohort reuse and direct staging require a paired training profile')
+        if args.rows_sha256 is None:
+            identity = (native.bundle_identity(args.model_dir, options=execution) if cuda
+                        else native.bundle_identity(args.model_dir))
+            rows_hash = file_sha256(args.rows)
+        else:
+            from .frozen_inputs import identity_from_rows
+            rows_hash = args.rows_sha256
+            try:
+                identity = identity_from_rows(args.rows, rows_hash, protocol=native.PROTOCOL)
+            except ValueError as exc:
+                parser.error(str(exc))
         from . import anima_v2, joint2
         paired = {joint2.NAME: (joint2, "-joint2"), anima_v2.NAME: (anima_v2, "-anima-v2")}.get(selected)
         config = SessionConfig(selected, native.COHORT + paired[1] if paired else native.COHORT, model_dir=str(Path(args.model_dir).resolve()),
             model_identity=identity, rows=str(Path(args.rows).resolve()),
-            rows_sha256=file_sha256(args.rows),
+            rows_sha256=rows_hash,
             response_shape=args.shape, steps=args.steps, batch=args.batch, seed=args.seed,
             preset=args.preset, ema_decay=None, **execution, **rates)
         opener = paired[0].open_training if paired else open_response
-        with opener(config, resume=args.resume) as session:
+        staged = {}
+        if cuda and args.stage_on_device:
+            from .frozen_inputs import stage_cuda_base
+            staged["model"] = stage_cuda_base(args.model_dir, execution)
+        with opener(config, resume=args.resume, **staged) as session:
             metrics = train_and_export(session, args)
             print(json.dumps(dict(cohort=config.cohort, metrics=metrics, checkpoint=args.checkpoint, export=args.export)))
     else:

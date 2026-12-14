@@ -67,3 +67,12 @@ This profile's text-state allowance is **0 bytes** (0.000 GiB): preencoded condi
 - Optimizer facts: the archived ParticleGAN release `recipes.py` (`bcap`/`bispf_optimized`, lines1435–1451), `optim/dualnorm.py` momentum/state branch, and `optim/direction_blend.py` FP64 normals. These are part of the dependency selected by the repository's existing core lock; their source facts are recorded in the combined calculation report.
 
 Documentation was calculated from source and published metadata on 2026-11-14. No model construction, import of Torch/Diffusers, forward pass, benchmark, sampling, training or new GPU work was performed.
+
+## Local 256 px FP32 measurements
+
+The [local training and replay check](docs/local-image-boxes.md) used a
+single RTX A6000 with a one-CPU quota, a 3 GiB host cgroup and a 26 GiB
+PyTorch cap. Both training and sampling with the saved adapter reserved
+up to 25,048 MiB. The opt-in CUDA staging and verified frozen-row commands
+are documented alongside the results. Keep the separate planning limits
+for larger resolutions.
