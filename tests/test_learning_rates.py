@@ -63,6 +63,20 @@ def test_product_cli_rejects_bank_before_native_paths(monkeypatch):
             '--checkpoint','missing','--export','missing','--prior-lr-mult','1'])
 
 
+@pytest.mark.parametrize("suffix", [".export-policy.json", ".export-v2.json"])
+def test_training_sidecars_cannot_overwrite_frozen_inputs(tmp_path, suffix):
+    from embedded_zimage_shared.cli_artifacts import validate_training_paths
+    full, raw = tmp_path / "full", tmp_path / "adapter"
+    collision = full if suffix == ".export-policy.json" else raw
+    frozen = tmp_path / (collision.name + suffix)
+    frozen.write_bytes(b"frozen")
+    with pytest.raises(ValueError, match="frozen rows"):
+        validate_training_paths(rows=frozen, resume=None, checkpoint=full, export=raw)
+    with pytest.raises(ValueError, match="resume checkpoint"):
+        validate_training_paths(rows=tmp_path / "rows", resume=frozen, checkpoint=full, export=raw)
+    assert frozen.read_bytes() == b"frozen"
+
+
 @pytest.mark.parametrize("module", ["cli", "cuda_cli"])
 @pytest.mark.parametrize("collision", ["checkpoint", "rows", "resume", "rows-checkpoint"])
 def test_cli_refuses_output_aliases_before_training(module, collision, tmp_path, monkeypatch):
@@ -126,6 +140,8 @@ def test_cli_response_preserves_raw_and_request(module, source, hard_link, tmp_p
 
 def test_failed_raw_publication_can_resume_at_completed_stop(staged, tmp_path, monkeypatch):
     import torch
+    from particle_sliders.execution.session_worker import receipt_path
+    from particle_sliders.export_v2 import verify_receipt
     from particle_sliders.lifecycle import SliderSession
 
     _, _, config = staged
@@ -143,6 +159,8 @@ def test_failed_raw_publication_can_resume_at_completed_stop(staged, tmp_path, m
             cli.main(resume)
     assert torch.load(full, weights_only=True)["payload"]["game"]["completed_steps"] == 2
     assert not raw.exists()
+    assert not receipt_path(raw).exists()
     monkeypatch.setattr(SliderSession, "train", lambda *a, **kw: pytest.fail("repeated training"))
     cli.main(resume)
     assert torch.load(raw, weights_only=True)["origin"]["completed_steps"] == 2
+    assert verify_receipt(raw)["policy"] == "paired-up-v2"

@@ -3,6 +3,14 @@
 
 ## Fresh training
 
+Both training commands default to `--export-policy paired-up-v2`. Each requested
+stop saves a full training checkpoint and calibrates the inference adapter
+on frozen native velocity pairs. Keep the `.export-policy.json` file beside
+the checkpoint and the `.export-v2.json` receipt beside the inference file.
+The receipt records a correction or the gate's decision to keep the original
+weights. Resume uses the saved policy. Unmarked older checkpoints keep raw
+delivery. Pass `--export-policy raw` to skip calibration.
+
 New Z-Image Turbo runs use `particle-joint2-r16-v1`, the current leaderboard winner, with Particle Sliders Core 0.18.1, stock ParticleGAN 0.18.1, `unified_v20`, sigma 0.15 and RAW weights (backend `embedded-zimage-joint2`). Each native projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each position's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` runs (`embedded-zimage-anima-v2`: cycle28 rank-16, width-96 branches and the paired-form critic) keep RAW inference. A FULL binds the source of every module its backend, network and critic reach, so an archived FULL resumes with the product revision that wrote it.
 
 The critic scores each position of the native BCHW velocity. Q/K/V/O branches cover the native main and refiner Attention modules, including different Q and K/V widths. The CPU and CUDA commands retain their separate execution and teacher-row identity checks.
