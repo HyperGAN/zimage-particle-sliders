@@ -94,7 +94,7 @@ class PairedProfile:
         if (set(options) - allowed or options.get("ema_decay") is not None
                 or options.get("preset", self.profile.PRESET) != self.profile.PRESET
                 or options.get("base_precision", "float32") != "float32"):
-            raise ValueError("Z-Image paired form requires its native FP32 profile, unified_v17 and RAW weights")
+            raise ValueError("Z-Image paired form requires its native FP32 profile, unified_v20 and RAW weights")
         for key in ("lr", "d_lr_mult", "prior_lr_mult"):
             if key in options and (type(options[key]) not in (float, int) or not math.isfinite(options[key]) or options[key] <= 0):
                 raise ValueError(f"Invalid training rate {key}")
