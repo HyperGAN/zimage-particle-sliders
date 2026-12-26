@@ -219,14 +219,19 @@ def test_checkpoint_profile_preserves_scale_gradients_and_borrowed_cleanup(cpu_s
 
 
 def test_cuda_cli_keeps_raw_and_no_ema_defaults(monkeypatch,tmp_path):
-    from embedded_zimage_shared import cli, cuda_cli
+    from embedded_zimage_shared import cli, cli_artifacts, cuda_cli
     captured={}
     class Session:
+        game = SimpleNamespace(completed_steps=1)
         def __enter__(self):return self
         def __exit__(self,*args):pass
         def train(self,**kwargs):return []
-        def checkpoint(self,path):pass
+        def checkpoint(self,path):path.write_bytes(b'CPU CLI flag fixture')
         def export_inference(self,path,**kwargs):captured['export']=kwargs
+    def deliver(session, path, *, checkpoint, policy, selection):
+        captured['policy'] = policy
+        session.export_inference(path, selection=selection)
+    monkeypatch.setattr(cli_artifacts, 'deliver_native', deliver)
     def opened(config,**kwargs):captured['config']=config;return Session()
     monkeypatch.setattr(cli,'configure_execution_profile',lambda:captured.update(configured=True))
     monkeypatch.setattr(cli.cuda_backend,'bundle_identity',lambda *args,**kwargs:{'fixture':'no native allocation'})
@@ -240,6 +245,7 @@ def test_cuda_cli_keeps_raw_and_no_ema_defaults(monkeypatch,tmp_path):
         '--lr','0.0001','--d-lr-mult','2'])
     assert captured['config'].options['ema_decay'] is None
     assert captured['export']=={'selection':'raw'}
+    assert captured['policy']=='paired-up-v2'
     assert captured['config'].options['runtime_profile']==e.CUDA_PROFILE
     assert captured['config'].options['lr']==1e-4 and captured['config'].options['d_lr_mult']==2.
     assert captured['config'].options['gradient_checkpointing'] is False

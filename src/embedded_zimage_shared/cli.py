@@ -43,6 +43,8 @@ def main(argv=None, *, cuda=False):
     train.add_argument('--checkpoint', required=True)
     train.add_argument('--export', required=True)
     train.add_argument('--selection', choices=['raw'], default='raw')
+    train.add_argument('--export-policy', choices=('paired-up-v2', 'raw'),
+                       help='fresh delivery defaults to paired-up-v2, unmarked resumes keep raw')
     response = commands.add_parser('response')
     response.add_argument('--model-dir', required=True)
     response.add_argument('--artifact', required=True)
